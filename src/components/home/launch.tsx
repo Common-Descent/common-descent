@@ -202,7 +202,8 @@ function ShareLaunch() {
   async function share() {
     const url = location.origin + '/'
     try {
-      if (navigator.share) await navigator.share({ title: 'Common Descent', text: 'Chapter One · New York', url })
+      if (navigator.share)
+        await navigator.share({ title: 'Common Descent', text: 'Boldly Indian-American. For the modern Desi.', url })
       else {
         await navigator.clipboard.writeText(url)
         setLabel('Link copied')

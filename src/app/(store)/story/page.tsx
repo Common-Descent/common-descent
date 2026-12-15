@@ -9,7 +9,7 @@ import styles from './story.module.css'
 
 const title = 'The Memory of Cloth'
 const description =
-  'How Indian textiles shape the menswear of Common Descent. A photo essay on Madras checks, indigo denim and the intimate work of repair.'
+  'How Indian textiles shape Common Descent. A photo essay on Madras checks, indigo denim and the intimate work of repair.'
 export const metadata = pageMeta('/story', title + ' · Indian Textiles', description, 'story')
 
 export default async function StoryPage() {

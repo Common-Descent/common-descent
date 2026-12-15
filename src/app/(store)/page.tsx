@@ -1,7 +1,7 @@
 import { launchOnly } from '@/lib/launch'
 import { Launch } from '@/components/home/launch'
 import { Share } from '@/components/store/share'
-import { absolute, brand, identity, organization, pageMeta } from '@/lib/discovery'
+import { absolute, brand, house, identity, organization, pageMeta } from '@/lib/discovery'
 import { JsonLd } from '@/components/store/json-ld'
 import { looks } from '@/content/looks'
 import Image from 'next/image'
@@ -16,18 +16,14 @@ import { getProducts } from '@/lib/catalog'
 import { personalize } from '@/lib/personalization/engine'
 import { rankNote } from '@/lib/personalization/notes'
 
-export const metadata = launchOnly
-  ? pageMeta(
-      '/',
-      'Chapter One · New York',
-      'Indian heritage, seen from New York. Join Common Descent for the first word on Chapter One and future drops.',
-      'rooftops',
-    )
-  : pageMeta(
-      '/',
-      'Menswear Rooted in Indian Textiles',
-      'Discover Common Descent, a contemporary menswear label reworking Indian textile traditions through streetwear, sportswear and workwear. Explore Chapter One.',
-    )
+export const metadata = pageMeta(
+  '/',
+  house,
+  launchOnly
+    ? 'Boldly Indian-American. For the modern Desi. Discover clothing for women and men inspired by New York and Chennai. Join the list for our first drop.'
+    : 'Discover Common Descent, a South Asian fashion house designing for women and men. Explore Chapter One, where Indian textiles meet New York streetwear.',
+  launchOnly ? 'rooftops' : 'chapter-one',
+)
 
 export default async function HomePage() {
   if (launchOnly)
@@ -68,7 +64,7 @@ export default async function HomePage() {
       </Suspense>
       <div className="mx-auto mb-20 max-w-4xl text-center md:mb-32">
         <p className="eyebrow">Common Descent</p>
-        <p className="mt-6 display text-2xl md:text-4xl">Contemporary menswear rooted in Indian textile traditions.</p>
+        <p className="mt-6 display text-2xl md:text-4xl">Boldly Indian-American. For the modern Desi.</p>
         <p className="mx-auto mt-6 max-w-lg leading-7">
           We bring the checks, colours and repair stitches of Indian cloth to the everyday shapes of sportswear and
           workwear.

@@ -20,7 +20,7 @@ export async function GET() {
 - [Common Descent](${absolute('/')}): Campaign and current collection.
 - [The Memory of Cloth](${absolute('/story')}): The origins of Common Descent, Madras weaving on the Coromandel coast, indigo and repair.
 
-## Menswear
+## Collection
 
 - [Preview Chapter One](${absolute('/shop')}): Coming soon. Join the drop list to hear about availability. Waitlists do not reserve stock or place orders.
 ${links.join('\n')}

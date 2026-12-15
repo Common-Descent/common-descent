@@ -14,7 +14,7 @@ import type { Product } from '@/lib/product'
 
 export const metadata = pageMeta(
   '/shop',
-  'Men’s Streetwear & Contemporary Menswear',
+  'Chapter One · Contemporary Streetwear',
   'Explore Chapter One by Common Descent. Compare relaxed fits, fabrics and sizing across heavyweight rugby shirts and patchwork denim overshirts.',
 )
 
@@ -56,7 +56,7 @@ export default async function ShopPage() {
       <section className="mx-auto max-w-[1600px] px-5 py-10 md:px-10 md:py-16">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-7">
-            <p className="eyebrow text-taupe">Men’s streetwear · {products.length} pieces</p>
+            <p className="eyebrow text-taupe">Streetwear · {products.length} pieces</p>
             <h1 className="display mt-4 text-[clamp(2rem,3vw,3rem)]">Chapter One</h1>
           </div>
           <p className="self-end text-[15px] leading-relaxed text-ink/70 md:col-span-4 md:col-start-9">

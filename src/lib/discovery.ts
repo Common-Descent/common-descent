@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { env } from './env'
 
 export const brand = 'Common Descent'
-export const identity = 'Common Descent is a contemporary menswear label rooted in Indian textile traditions.'
+export const house = 'South Asian Fashion House'
+export const identity =
+  'Common Descent is a South Asian fashion house rooted in Indian-American culture. We design clothing for women and men inspired by Indian textile traditions.'
 export const absolute = (path: string) => new URL(path, env.siteUrl).href
 export const organization = {
   '@type': 'Organization',
