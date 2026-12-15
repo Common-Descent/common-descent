@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Common Descent — design tokens
+   Forest-black from the logo ground, warm cream page, oxblood and leather
+   from the hang-tag mockup, muted gold for foil-like accents.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #162016;
+  --color-ink-2: #1d281d;
+  --color-moss: #2c3a2b;
+  --color-fern: #4a5a46;
+  --color-ivory: #f3eadf;
+  --color-paper: #f8f3ea;
+  --color-bone: #e6dbcb;
+  --color-sand: #cdbfa9;
+  --color-stone: #a79d94;
+  --color-taupe: #6c665b;
+  --color-oxblood: #761a12;
+  --color-rust: #b23a0f;
+  --color-gold: #c9a15b;
+  --color-navy: #20232d;
+  --color-indigo: #202b3a;
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-instrument), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-lux: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --animate-rise: rise 1.1s var(--ease-lux) both;
+  --animate-fade: fade 1.4s var(--ease-lux) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "kern";
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  :focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    line-height: 0.95;
+  }
+  .serif {
+    font-family: var(--font-serif);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    height: 3.25rem;
+    padding: 0 2rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: background-color 0.35s var(--ease-lux), color 0.35s var(--ease-lux),
+      border-color 0.35s var(--ease-lux), opacity 0.2s;
+    white-space: nowrap;
+  }
+  .btn:disabled { cursor: not-allowed; opacity: 0.45; }
+  .btn-ink { background: var(--color-ink); color: var(--color-ivory); }
+  .btn-ink:not(:disabled):hover { background: var(--color-moss); }
+  .btn-ivory { background: var(--color-ivory); color: var(--color-ink); }
+  .btn-ivory:not(:disabled):hover { background: var(--color-paper); }
+  .btn-outline { border: 1px solid currentColor; }
+  .btn-outline:not(:disabled):hover { background: currentColor; }
+  .btn-outline:not(:disabled):hover > * { color: var(--color-ivory); }
+  .btn-outline-dark { border: 1px solid rgb(243 234 223 / 0.5); color: var(--color-ivory); }
+  .btn-outline-dark:not(:disabled):hover { background: var(--color-ivory); color: var(--color-ink); border-color: var(--color-ivory); }
+
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s var(--ease-lux);
+    padding-bottom: 2px;
+  }
+  .link-line:hover, .link-line[aria-current="page"] { background-size: 100% 1px; }
+  .link-under {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .field {
+    width: 100%;
+    height: 3.25rem;
+    background: transparent;
+    border: 1px solid rgb(22 32 22 / 0.25);
+    padding: 0 1rem;
+    font-size: 0.9375rem;
+    transition: border-color 0.3s;
+  }
+  .field::placeholder { color: rgb(22 32 22 / 0.45); }
+  .field:focus { outline: none; border-color: var(--color-ink); }
+  .field-dark { border-color: rgb(243 234 223 / 0.3); color: var(--color-ivory); }
+  .field-dark::placeholder { color: rgb(243 234 223 / 0.5); }
+  .field-dark:focus { border-color: var(--color-ivory); }
+
+  /* Film grain for dark surfaces */
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Brand marks rendered as masks so they take the current text colour */
+  .mark {
+    display: block;
+    background-color: currentColor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+  }
+  .mark-wordmark { mask-image: url(/brand/wordmark.svg); -webkit-mask-image: url(/brand/wordmark.svg); aspect-ratio: 2142 / 657; }
+  .mark-emblem { mask-image: url(/brand/emblem.svg); -webkit-mask-image: url(/brand/emblem.svg); aspect-ratio: 2172 / 1461; }
+  .mark-lockup { mask-image: url(/brand/lockup.svg); -webkit-mask-image: url(/brand/lockup.svg); aspect-ratio: 2283 / 2241; }
+
+  /* Scroll reveal (see <Reveal />) */
+  [data-reveal] { transition: opacity 1.1s var(--ease-lux), transform 1.1s var(--ease-lux); }
+  [data-reveal="out"] { opacity: 0; transform: translateY(22px); }
+  [data-reveal="in"] { opacity: 1; transform: none; }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Admin console. Chart colours validated with the dataviz palette checks:
+     accent #2e7d4f passes band/chroma/contrast on white; the funnel ramp is a
+     single-hue ordinal ramp (monotone L, light end 2.03:1). */
+  .admin {
+    color-scheme: light;
+    --viz-surface: #ffffff;
+    --viz-plane: #f6f2ec;
+    --viz-ink: #162016;
+    --viz-ink-2: #6c665b;
+    --viz-grid: #ece7df;
+    --viz-axis: #cdc5b8;
+    --viz-accent: #2e7d4f;
+    --viz-accent-wash: rgb(46 125 79 / 0.1);
+    --viz-track: #e4efe8;
+    --viz-ramp-1: #8cc2a0;
+    --viz-ramp-2: #5aa478;
+    --viz-ramp-3: #2e7d4f;
+    --viz-ramp-4: #1f5e3a;
+    --viz-ramp-5: #123f27;
+    --viz-good: #006c10;
+    --viz-bad: #b42d2b;
+    font-family: var(--font-instrument), system-ui, sans-serif;
+  }
+  .admin-card { background: var(--viz-surface); border: 1px solid rgb(22 32 22 / 0.08); border-radius: 10px; }
+  .admin-label { font-size: 12px; color: var(--viz-ink-2); }
+  .admin-input {
+    width: 100%; border: 1px solid rgb(22 32 22 / 0.18); border-radius: 6px; background: #fff;
+    padding: 0.55rem 0.7rem; font-size: 14px; color: var(--viz-ink);
+  }
+  .admin-input:focus { outline: 2px solid var(--viz-accent); outline-offset: 1px; border-color: transparent; }
+  .admin-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border-radius: 6px;
+    padding: 0.5rem 0.9rem; font-size: 13px; font-weight: 500; transition: background-color 150ms, color 150ms;
+  }
+  .admin-btn-primary { background: var(--viz-ink); color: #fff; }
+  .admin-btn-primary:hover { background: #2c3a2b; }
+  .admin-btn-ghost { color: var(--viz-ink); border: 1px solid rgb(22 32 22 / 0.15); background: #fff; }
+  .admin-btn-ghost:hover { background: var(--viz-plane); }
+  .admin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .admin-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--viz-ink-2); padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--viz-grid); white-space: nowrap; }
+  .admin-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--viz-grid); vertical-align: middle; }
+  .admin-table tr:last-child td { border-bottom: 0; }
+  .admin-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .admin-table tbody tr:hover { background: rgb(246 242 236 / 0.6); }
+
+  /* Long-form copy (DocPage) */
+  .doc-body h3 { font-family: var(--font-cormorant), serif; font-size: 1.5rem; font-style: italic; color: var(--color-ink); padding-top: 0.75rem; }
+  .doc-body button.link-line { background-image: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; color: var(--color-ink); }
+  .doc-body a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; color: var(--color-ink); }
+  .doc-body ul { list-style: none; padding: 0; }
+  .doc-body ul > li { position: relative; padding-left: 1.25rem; }
+  .doc-body ul > li + li { margin-top: 0.5rem; }
+  .doc-body ul > li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.5rem; height: 1px; background: var(--color-taupe); }
+  .doc-body strong { font-weight: 500; color: var(--color-ink); }
+  .doc-body table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .doc-body th { text-align: left; font-weight: 500; color: var(--color-ink); padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid rgb(22 32 22 / 0.2); }
+  .doc-body td { vertical-align: top; padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid rgb(22 32 22 / 0.1); }
+  .doc-body code { font-size: 12px; background: var(--color-bone); padding: 0.1rem 0.35rem; }
+}
