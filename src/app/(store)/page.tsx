@@ -20,7 +20,7 @@ export const metadata = pageMeta(
   '/',
   house,
   launchOnly
-    ? 'Boldly Indian-American. For the modern Desi. Discover clothing for women and men inspired by New York and Chennai. Join the list for our first drop.'
+    ? 'Boldly Indian-American. For the modern Desi. Clothing for women and men inspired by New York and the timeless traditions of India. Join the list for our first drop.'
     : 'Discover Common Descent, a South Asian fashion house designing for women and men. Explore Chapter One, where Indian textiles meet New York streetwear.',
   launchOnly ? 'rooftops' : 'chapter-one',
 )
