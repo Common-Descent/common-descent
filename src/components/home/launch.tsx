@@ -28,8 +28,8 @@ function CityClocks({ city, select }: { city: City; select: (city: City) => void
     <div className={styles.place} role="group" aria-label="Choose a city to change the photograph">
       {cities.map(({ name, clock }) => (
         <button key={name} type="button" aria-pressed={city === name} onClick={() => select(name)}>
-          {name}
-          <span>{time && clock.format(time)}</span>
+          <span className={styles.city}>{name}</span>
+          <span className={styles.time}>{time && clock.format(time)}</span>
         </button>
       ))}
     </div>
@@ -75,7 +75,8 @@ function Signup({ onJoined }: { onJoined: () => void }) {
     )
   return (
     <form onSubmit={join}>
-      <p id="invite">Join the list for Chapter One and future drops.</p>
+      <h2>Be part of our community</h2>
+      <p id="invite">Sign up for our first drop. Limited spots.</p>
       <div className={styles.field}>
         <input
           aria-label="Email address"
@@ -257,13 +258,13 @@ export function Launch() {
       </picture>
       <header>
         <Emblem decorative className={styles.crest} />
-        <CityClocks city={city} select={setCity} />
-      </header>
-      <section className={styles.content}>
         <h1>
           <Wordmark decorative className={styles.brand} />
           <span className="sr-only">Common Descent</span>
         </h1>
+        <CityClocks city={city} select={setCity} />
+      </header>
+      <section className={styles.content}>
         <Signup onJoined={() => setCity(chennai ? 'New York' : 'Chennai')} />
       </section>
       <footer>
