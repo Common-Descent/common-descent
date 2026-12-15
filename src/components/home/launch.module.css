@@ -54,10 +54,38 @@
   text-shadow: 0 1px 5px #160d07;
   font-variant-numeric: tabular-nums;
 }
-.place div {
+.place button {
+  position: relative;
+  cursor: pointer;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  text-shadow: inherit;
   display: flex;
   justify-content: space-between;
   gap: 19px;
+}
+.place button::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 11px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+  transition:
+    background 0.4s,
+    opacity 0.4s,
+    transform 0.4s;
+}
+.place button[aria-pressed='true']::before {
+  background: #ffda93;
+  border-color: #ffda93;
+  opacity: 1;
+}
+.place button:hover::before {
+  transform: scale(1.4);
 }
 .place span {
   text-align: right;
@@ -301,6 +329,32 @@
   }
   .scene {
     padding-block: 12px;
+  }
+}
+.loom {
+  opacity: 0;
+  transition: opacity 1.35s cubic-bezier(0.42, 0, 0.16, 1);
+}
+.loom[data-visible='true'] {
+  opacity: 1;
+}
+.loom img {
+  animation: none;
+  transform: scale(1.045);
+  transition: transform 2s ease;
+}
+.loom[data-visible='true'] img {
+  transform: none;
+  transition: transform 8s cubic-bezier(0.17, 0.67, 0.27, 1);
+}
+@media (max-aspect-ratio: 6/5) {
+  .loom::after {
+    background: linear-gradient(180deg, #080b08b0, transparent 25%, transparent 37%, #070e0ad9 68%, #060e09f5);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .place button {
+    min-height: 26px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

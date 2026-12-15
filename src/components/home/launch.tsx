@@ -4,15 +4,19 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Emblem, Wordmark } from '@/components/brand/marks'
 import styles from './launch.module.css'
 
-const cities = [
-  { name: 'New York', zone: 'America/New_York' },
-  { name: 'Chennai', zone: 'Asia/Kolkata' },
-].map((city) => ({
+const cities = (
+  [
+    { name: 'New York', zone: 'America/New_York' },
+    { name: 'Chennai', zone: 'Asia/Kolkata' },
+  ] as const
+).map((city) => ({
   ...city,
   clock: new Intl.DateTimeFormat('en-US', { timeZone: city.zone, hour: 'numeric', minute: '2-digit' }),
 }))
 
-function CityClocks() {
+type City = 'New York' | 'Chennai'
+
+function CityClocks({ city, select }: { city: City; select: (city: City) => void }) {
   const [time, setTime] = useState<Date>()
   useEffect(() => {
     const update = () => setTime(new Date())
@@ -21,18 +25,18 @@ function CityClocks() {
     return () => clearInterval(timer)
   }, [])
   return (
-    <div className={styles.place}>
+    <div className={styles.place} role="group" aria-label="Choose a city to change the photograph">
       {cities.map(({ name, clock }) => (
-        <div key={name}>
+        <button key={name} type="button" aria-pressed={city === name} onClick={() => select(name)}>
           {name}
           <span>{time && clock.format(time)}</span>
-        </div>
+        </button>
       ))}
     </div>
   )
 }
 
-function Signup() {
+function Signup({ onJoined }: { onJoined: () => void }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'saved'>('idle')
   const [error, setError] = useState('')
   async function join(event: FormEvent<HTMLFormElement>) {
@@ -54,6 +58,7 @@ function Signup() {
         return
       }
       setState(data.receiptFailed ? 'saved' : 'done')
+      onJoined()
     } catch {
       setError('We couldn’t confirm your signup. Please try again.')
       setState('idle')
@@ -217,6 +222,9 @@ function ShareLaunch() {
 }
 
 export function Launch() {
+  const [city, setCity] = useState<City>('New York')
+  const [loomReady, setLoomReady] = useState(false)
+  const chennai = city === 'Chennai'
   return (
     <main className={styles.scene}>
       <picture className={styles.backdrop}>
@@ -227,6 +235,7 @@ export function Launch() {
         />
         {/* Art-directed exports are already compressed for each viewport. */}
         <img
+          aria-hidden={chennai && loomReady}
           fetchPriority="high"
           src="/launch/river.webp"
           srcSet="/launch/river.webp 1920w, /launch/river-4k.webp 3840w"
@@ -234,16 +243,35 @@ export function Launch() {
           alt="At sunset, a Madras scarf catches the wind across the East River from Manhattan."
         />
       </picture>
+      <picture
+        className={`${styles.backdrop} ${styles.loom}`}
+        data-visible={chennai && loomReady}
+      >
+        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/warp.webp" />
+        <img
+          aria-hidden={!chennai || !loomReady}
+          fetchPriority="low"
+          ref={(image) => {
+            // A cached image can finish before hydration registers onLoad.
+            if (image?.complete && image.naturalWidth) setLoomReady(true)
+          }}
+          src="/launch/loom.webp"
+          srcSet="/launch/loom.webp 1920w, /launch/loom-4k.webp 3840w"
+          sizes="max(100vw, 178svh)"
+          onLoad={() => setLoomReady(true)}
+          alt="In Chennai, morning light catches a weaver’s hand guiding a shuttle through Madras checks."
+        />
+      </picture>
       <header>
         <Emblem decorative className={styles.crest} />
-        <CityClocks />
+        <CityClocks city={city} select={setCity} />
       </header>
       <section className={styles.content}>
         <h1>
           <Wordmark decorative className={styles.brand} />
           <span className="sr-only">Common Descent</span>
         </h1>
-        <Signup />
+        <Signup onJoined={() => setCity(chennai ? 'New York' : 'Chennai')} />
       </section>
       <footer>
         <Notices />
