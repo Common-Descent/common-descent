@@ -23,7 +23,7 @@ Open http://localhost:3000. The admin console is at http://localhost:3000/admin.
 Project: `https://zyvfqedarecduesdnyif.supabase.co`
 
 1. **Keys.** In Supabase → Project Settings → API Keys, copy the publishable key into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and the secret key into `SUPABASE_SECRET_KEY`. The legacy `anon` / `service_role` keys also work (see `.env.example`).
-2. **Schema.** In the SQL editor, run `supabase/migrations/20261214000000_init.sql`, then `supabase/seed.sql`. Both can be re-run safely. With the Supabase CLI, `supabase db push` applies the migration.
+2. **Schema.** In the SQL editor, run the files in `supabase/migrations/` in order, then `supabase/seed.sql`. All can be re-run safely. With the Supabase CLI, `supabase db push` applies the migrations. (Already applied to the project above.)
 3. **Admin login.** In Authentication → Users, add a user with an email and password (turn off public sign-ups in Authentication → Providers if you don't want customers creating accounts). Then grant it admin rights:
 
    ```sql

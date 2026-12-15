@@ -14,7 +14,7 @@ export function SetupNotice() {
       title: 'Create the database',
       body: (
         <>
-          In the Supabase SQL editor, run <code>supabase/migrations/20261214000000_init.sql</code>, then{' '}
+          In the Supabase SQL editor, run the files in <code>supabase/migrations/</code> in order, then{' '}
           <code>supabase/seed.sql</code>.
         </>
       ),
