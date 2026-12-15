@@ -1,7 +1,13 @@
+import { launchOnly } from '@/lib/launch'
 import { getProducts } from '@/lib/catalog'
 import { absolute, brand, identity } from '@/lib/discovery'
 
 export async function GET() {
+  if (launchOnly)
+    return new Response(
+      `# ${brand}\n\n${identity} Chapter One is coming soon. No orders are open.\n\n- [Join the drop list](${absolute('/')})\n- Contact cmndescent@gmail.com\n`,
+      { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+    )
   const products = await getProducts()
   const links = products.map((p) => `- [${p.name}](${absolute('/products/' + p.slug)}): ${p.summary}`)
   return new Response(

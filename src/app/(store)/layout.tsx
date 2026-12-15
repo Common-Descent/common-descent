@@ -1,3 +1,4 @@
+import { launchOnly } from '@/lib/launch'
 import { Suspense } from 'react'
 import { Analytics } from '@/components/providers/analytics'
 import { CatalogProvider } from '@/components/providers/catalog'
@@ -7,6 +8,7 @@ import { Header } from '@/components/store/header'
 import { getProducts } from '@/lib/catalog'
 
 export default async function StoreLayout({ children }: LayoutProps<'/'>) {
+  if (launchOnly) return children
   const products = await getProducts()
   const announcement = { full: 'Chapter One · Coming soon — Get drop alerts', short: 'Coming soon · Get drop alerts' }
 

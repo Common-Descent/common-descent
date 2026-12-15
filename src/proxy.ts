@@ -1,3 +1,4 @@
+import { launchOnly } from '@/lib/launch'
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { publicClient } from '@/lib/supabase/clients'
@@ -15,6 +16,13 @@ const PRODUCT_SLUGS = new Set(PRODUCTS.map((p) => p.slug))
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  if (!pathname.startsWith('/admin') && launchOnly) {
+    const target = request.nextUrl.clone()
+    target.pathname = '/'
+    if (pathname === '/privacy' || pathname === '/terms') target.hash = pathname.slice(1)
+    return NextResponse.redirect(target, 307)
+  }
 
   if (pathname.startsWith('/products/')) {
     const slug = decodeURIComponent(pathname.slice('/products/'.length))
@@ -36,7 +44,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  return adminSession(request)
+  return pathname.startsWith('/admin') ? adminSession(request) : NextResponse.next()
 }
 
 async function adminSession(request: NextRequest) {
@@ -75,5 +83,16 @@ async function adminSession(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/products/:slug', '/admin', '/admin/:path*'],
+  matcher: [
+    '/shop/:path*',
+    '/products',
+    '/products/:slug',
+    '/story/:path*',
+    '/client-care/:path*',
+    '/cart/:path*',
+    '/checkout/:path*',
+    '/privacy',
+    '/terms',
+    '/admin/:path*',
+  ],
 }

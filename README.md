@@ -121,3 +121,9 @@ npm run build   # production build
 npm run start   # serve the production build
 npm run lint    # ESLint
 ```
+
+### Temporary launch page
+
+The default mode shows the East River signup and sends one launch confirmation for a new full-list signup. The shop, product pages, story and client care use temporary redirects. Privacy and terms open on the homepage. Admin and signed subscription management stay available. This suppresses public storefront navigation, not access to existing public files or historical deployments.
+
+To reopen, set `STOREFRONT_MODE=store` in Vercel Production and rebuild. This restores the catalog preview, normal emails, SEO and navigation. It does not activate checkout. There is no date-based switchover.

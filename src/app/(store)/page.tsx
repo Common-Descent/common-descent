@@ -1,3 +1,5 @@
+import { launchOnly } from '@/lib/launch'
+import { Launch } from '@/components/home/launch'
 import { Share } from '@/components/store/share'
 import { absolute, brand, identity, organization, pageMeta } from '@/lib/discovery'
 import { JsonLd } from '@/components/store/json-ld'
@@ -14,13 +16,27 @@ import { getProducts } from '@/lib/catalog'
 import { personalize } from '@/lib/personalization/engine'
 import { rankNote } from '@/lib/personalization/notes'
 
-export const metadata = pageMeta(
-  '/',
-  'Menswear Rooted in Indian Textiles',
-  'Discover Common Descent, a contemporary menswear label reworking Indian textile traditions through streetwear, sportswear and workwear. Explore Chapter One.',
-)
+export const metadata = launchOnly
+  ? pageMeta(
+      '/',
+      'Chapter One · New York',
+      'Indian heritage, seen from New York. Join Common Descent for the first word on Chapter One and future drops.',
+      'east-river',
+    )
+  : pageMeta(
+      '/',
+      'Menswear Rooted in Indian Textiles',
+      'Discover Common Descent, a contemporary menswear label reworking Indian textile traditions through streetwear, sportswear and workwear. Explore Chapter One.',
+    )
 
 export default async function HomePage() {
+  if (launchOnly)
+    return (
+      <>
+        <JsonLd data={organization} />
+        <Launch />
+      </>
+    )
   const products = await getProducts()
 
   return (

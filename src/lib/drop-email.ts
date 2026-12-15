@@ -21,21 +21,31 @@ type MailOptions = {
   origin: string
   unsubscribe: string
   piece?: Selection
+  launchOnly?: boolean
   stage?: 'confirmation' | 'date' | 'release'
 }
 
 // Inline styles and presentation tables keep the message readable when a client drops the head.
-export function dropEmail({ origin, unsubscribe, piece, stage = 'confirmation' }: MailOptions): Message {
+export function dropEmail({
+  origin,
+  unsubscribe,
+  piece,
+  launchOnly,
+  stage = 'confirmation',
+}: MailOptions): Message {
   const base = new URL(origin).origin
   const confirm = stage === 'confirmation'
   const date = stage === 'date'
   const title = piece?.name ?? 'Chapter One'
   const selection = piece ? title + (piece.size ? ' · Size ' + piece.size : '') : 'All releases'
-  const path = piece ? '/products/' + encodeURIComponent(piece.slug) : '/shop'
+  const launch = launchOnly && confirm && !piece
+  const path = launch ? '/' : piece ? '/products/' + encodeURIComponent(piece.slug) : '/shop'
   const publicUrl = base + path
-  const [photo, alt] = date
-    ? ['loom', 'Madras checks on a wooden loom']
-    : (piece && art.get(piece.slug)) || ['chapter-one', 'Common Descent, Chapter One']
+  const [photo, alt] = launch
+    ? ['east-river', 'A Madras scarf in the wind beside the Brooklyn Bridge at sunset']
+    : date
+      ? ['loom', 'Madras checks on a wooden loom']
+      : (piece && art.get(piece.slug)) || ['chapter-one', 'Common Descent, Chapter One']
   const subject = confirm
     ? piece
       ? title + ' · Alert confirmed'
@@ -50,15 +60,17 @@ export function dropEmail({ origin, unsubscribe, piece, stage = 'confirmation' }
     : date
       ? 'Save the date.'
       : title
-  const copy = confirm
-    ? piece
-      ? 'We’ll email you once when this piece is available. This alert doesn’t reserve one.'
-      : 'We’ll write before each new release, starting with Chapter One.'
-    : date
-      ? 'Our first collection opens on [release date and time]. Two pieces trace the checks of Madras and the deep blues of indigo.'
-      : piece
-        ? 'The piece you asked about is now available. This is the one release notice you requested.'
-        : 'Chapter One is now available. Discover the Madras Night Rugby and Indigo Repair Overshirt.'
+  const copy = launch
+    ? 'You’ll get the release date for Chapter One here first. We’ll write again before each new drop.'
+    : confirm
+      ? piece
+        ? 'We’ll email you once when this piece is available. This alert doesn’t reserve one.'
+        : 'We’ll write before each new release, starting with Chapter One.'
+      : date
+        ? 'Our first collection opens on [release date and time]. Two pieces trace the checks of Madras and the deep blues of indigo.'
+        : piece
+          ? 'The piece you asked about is now available. This is the one release notice you requested.'
+          : 'Chapter One is now available. Discover the Madras Night Rugby and Indigo Repair Overshirt.'
   const cta = confirm
     ? 'Manage my alert' + (piece ? '' : 's')
     : date
@@ -67,7 +79,11 @@ export function dropEmail({ origin, unsubscribe, piece, stage = 'confirmation' }
         ? 'View the piece'
         : 'Explore Chapter One'
   const action = confirm ? unsubscribe : date ? base + '/story' : publicUrl
-  const preheader = confirm ? selection + ' · Your signup is confirmed. No further action is needed.' : copy
+  const preheader = launch
+    ? 'From Chennai to New York. Your place on the Common Descent drop list is confirmed.'
+    : confirm
+      ? selection + ' · Your signup is confirmed. No further action is needed.'
+      : copy
   const share = title + ' by Common Descent'
   const links = [
     ['WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(share + ' ' + publicUrl)],
@@ -81,7 +97,10 @@ export function dropEmail({ origin, unsubscribe, piece, stage = 'confirmation' }
     ],
     [
       'Story image',
-      base + '/social/' + (piece && art.has(piece.slug) ? piece.slug : 'chapter-one') + '-story.jpg',
+      base +
+        '/social/' +
+        (launch ? 'east-river' : piece && art.has(piece.slug) ? piece.slug : 'chapter-one') +
+        '-story.jpg',
     ],
   ]
   const link = (label: string, url: string) =>
@@ -109,13 +128,13 @@ ${piece && confirm ? `<p style="margin:0 0 10px;font:600 15px/21px ${sans}">${es
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"><tr><td bgcolor="${ink}" align="center" style="mso-padding-alt:15px 32px"><a href="${escape(action)}" style="display:inline-block;padding:15px 32px;font:14px/19px ${sans};color:#fffaf0;text-decoration:none">${cta}</a></td></tr></table>
 </td></tr>
 <tr><td align="center" class="edge" style="padding:0 24px"><img src="${base}/email/${photo}.jpg" width="572" alt="${escape(alt)}" style="display:block;border:0;width:100%;height:auto;max-width:572px"></td></tr>
-<tr><td align="center" style="padding:14px 16px 24px;font:italic 16px/22px ${serif}">${escape(piece && art.has(piece.slug) ? title : 'Chapter One')}</td></tr>
+<tr><td align="center" style="padding:14px 16px 24px;font:italic 16px/22px ${serif}">${launch ? 'Madras checks, East River wind.' : escape(piece && art.has(piece.slug) ? title : 'Chapter One')}</td></tr>
 <tr><td align="center" class="foot" bgcolor="${ink}" style="padding:28px 20px;color:#f8f0df">
 <img width="66" style="display:block;margin:0 auto" src="${base}/email/emblem.png" alt="">
 <p style="margin:16px 0 0;font:11px/16px ${sans};letter-spacing:1.6px;color:#edc587">SHARE ${piece ? 'THE PIECE' : 'CHAPTER ONE'}</p>
 ${links.map(([name, url]) => link(name, url)).join(' ')}
 <p style="margin:14px auto 0;padding-top:18px;border-top:1px solid #436056;max-width:420px;font:12px/19px ${sans};color:#e6dbcb">${footer}</p>
-${link('Contact', 'mailto:cmndescent@gmail.com')} ${link('Privacy', base + '/privacy')} ${link('Unsubscribe', unsubscribe)}
+${link('Contact', 'mailto:cmndescent@gmail.com')} ${link('Privacy', base + (launch ? '/#privacy' : '/privacy'))} ${link('Unsubscribe', unsubscribe)}
 </td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`

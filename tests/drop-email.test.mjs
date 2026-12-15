@@ -28,3 +28,15 @@ for (const piece of [
     }
   })
 }
+
+test('launch confirmation shares only the splash page and the East River campaign', () => {
+  const { html, text } = dropEmail({ origin, unsubscribe, launchOnly: true })
+  assert.match(html, /email\/east-river.jpg/)
+  assert.match(html, /social\/east-river-story.jpg/)
+  assert.ok(html.includes(encodeURIComponent(origin + '/')))
+  for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+    assert.doesNotMatch(decodeURIComponent(href), /\/shop|\/products\/|\/story\b/)
+  }
+  assert.ok(text.includes(unsubscribe))
+  assert.equal(html.split('secret').length, 3)
+})

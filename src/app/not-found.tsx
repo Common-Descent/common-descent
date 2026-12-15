@@ -1,3 +1,4 @@
+import { launchOnly } from '@/lib/launch'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Emblem, Wordmark } from '@/components/brand/marks'
@@ -5,6 +6,14 @@ import { Emblem, Wordmark } from '@/components/brand/marks'
 export const metadata: Metadata = { title: 'Not found' }
 
 export default function NotFound() {
+  if (launchOnly)
+    return (
+      <main className="grid min-h-svh place-items-center">
+        <Link href="/" className="link-under">
+          Return to Common Descent
+        </Link>
+      </main>
+    )
   return (
     <main className="grain relative flex min-h-[100svh] flex-col bg-ink text-ivory">
       <div className="relative z-[2] flex justify-center px-5 pt-8">

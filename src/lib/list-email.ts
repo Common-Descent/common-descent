@@ -1,3 +1,4 @@
+import { launchOnly } from '@/lib/launch'
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { dropEmail, type Selection } from './drop-email'
@@ -32,7 +33,7 @@ export async function sendListReceipt(id: string, email: string, piece?: Selecti
     body: JSON.stringify({
       from,
       to: [email],
-      ...dropEmail({ origin: absolute('/'), unsubscribe, piece }),
+      ...dropEmail({ launchOnly, origin: absolute('/'), unsubscribe, piece }),
       reply_to: 'cmndescent@gmail.com',
     }),
   })

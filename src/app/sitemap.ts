@@ -1,8 +1,10 @@
+import { launchOnly } from '@/lib/launch'
 import type { MetadataRoute } from 'next'
 import { getProducts } from '@/lib/catalog'
 import { absolute } from '@/lib/discovery'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (launchOnly) return [{ url: absolute('/'), images: [absolute('/social/east-river.jpg')] }]
   const products = await getProducts()
   return [
     { url: absolute('/'), images: [absolute('/editorial/chapter-one.webp')] },

@@ -1,0 +1,313 @@
+.scene {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+  padding: clamp(20px, 4.6svh, 56px) 4.2vw max(18px, calc(3.6svh + env(safe-area-inset-bottom)));
+  background: #110f0b;
+  color: #fff6e3;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.backdrop,
+.backdrop::after,
+.backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.backdrop {
+  z-index: -1;
+  overflow: hidden;
+}
+.backdrop img {
+  object-fit: cover;
+  object-position: 60% 41%;
+  animation: settle 9s cubic-bezier(0.17, 0.67, 0.27, 1) both;
+}
+.backdrop::after {
+  content: '';
+  background:
+    linear-gradient(90deg, rgba(9, 15, 10, 0.56), rgba(9, 15, 10, 0.33) 32%, transparent 63%),
+    linear-gradient(180deg, #100b083d, transparent 23%, transparent 64%, #050b08a6);
+}
+.scene header,
+.scene footer,
+.share,
+.field,
+.field button,
+.legal {
+  display: flex;
+  align-items: center;
+}
+.scene header,
+.scene footer {
+  justify-content: space-between;
+}
+.crest {
+  width: clamp(68px, 6.1vw, 104px);
+}
+.place {
+  font-size: 13px;
+  line-height: 1.65;
+  text-shadow: 0 1px 5px #160d07;
+  font-variant-numeric: tabular-nums;
+}
+.place div {
+  display: flex;
+  justify-content: space-between;
+  gap: 19px;
+}
+.place span {
+  text-align: right;
+  min-width: 5em;
+}
+.content {
+  align-self: center;
+  margin-left: 4vw;
+  width: clamp(375px, 32vw, 502px);
+  padding: 48px 0;
+  animation: arrival 1.2s ease both;
+}
+.brand {
+  width: 100%;
+}
+.content form,
+.joined {
+  margin-top: clamp(32px, 5svh, 58px);
+  font-size: clamp(15px, 1.12vw, 18px);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+}
+.field {
+  margin-top: 19px;
+  border: 1px solid #fff6e3a6;
+  background: #11170fa1;
+  transition:
+    border-color 0.25s,
+    background 0.25s;
+}
+.field:focus-within {
+  border-color: #fff6e3;
+  background: #131711ed;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 18px;
+  outline: none;
+  height: 54px;
+  font-size: 16px;
+  color: #fff6e3;
+  caret-color: #ffcb82;
+}
+.field input::placeholder {
+  color: #fff6e3bb;
+  font-size: 15px;
+}
+.field button {
+  cursor: pointer;
+  justify-content: center;
+  gap: 18px;
+  align-self: stretch;
+  padding: 0 21px;
+  background: #fff6e3;
+  color: #0c3027;
+  font-size: 14px;
+  transition: background 0.35s;
+}
+.field button:hover {
+  background: #f1d9ab;
+}
+.field button:focus-visible {
+  outline-color: #fff6e3;
+}
+.field svg {
+  transition: transform 0.4s;
+}
+.field button:hover svg {
+  transform: translateX(4px);
+}
+.joined {
+  animation: arrival 0.6s ease both;
+}
+.joined p,
+.notice h2 {
+  font: normal 32px/1.2 var(--font-serif);
+  margin-bottom: 10px;
+}
+.error {
+  font-size: 14px;
+  margin-top: 10px;
+}
+.scene footer {
+  font-size: 13px;
+}
+.scene footer button,
+.scene footer a {
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.25s;
+}
+.legal {
+  gap: 24px;
+}
+.share {
+  gap: 12px;
+}
+.legal a:hover,
+.share:hover {
+  color: #edc587;
+}
+.notice {
+  margin: auto;
+  width: min(92%, 460px);
+  max-height: 85svh;
+  background: #fcf8ef;
+  color: #0c3027;
+}
+.notice > div {
+  padding: 28px;
+}
+.notice[open] {
+  animation: arrival 0.35s ease both;
+}
+.notice::backdrop {
+  background: #071009a6;
+}
+.notice form {
+  float: right;
+}
+.notice p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 16px 0;
+}
+.notice a,
+.notice button {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@keyframes arrival {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.045);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .backdrop img {
+    object-position: 70% center;
+  }
+  .content {
+    align-self: end;
+    margin: 0 0 5svh;
+  }
+  .backdrop::after {
+    background: linear-gradient(180deg, #130b0878, transparent 20%, transparent 38%, #090e08b8 68%, #090d08ed);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .backdrop img {
+    object-position: 50% 31%;
+  }
+  .content {
+    width: min(100%, 420px);
+    margin: 0 auto 5svh;
+    padding: 0;
+  }
+  .scene {
+    padding: calc(20px + env(safe-area-inset-top)) 6vw calc(12px + env(safe-area-inset-bottom));
+    min-height: max(100svh, 550px);
+  }
+  .brand {
+    width: min(100%, 37svh);
+    margin: auto;
+  }
+  .content form,
+  .joined {
+    text-align: center;
+    margin-top: clamp(22px, 4svh, 40px);
+    font-size: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .crest {
+    width: 60px;
+  }
+  .field input {
+    height: 50px;
+    padding: 0 13px;
+  }
+  .field button {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .field svg {
+    width: 18px;
+  }
+  .field {
+    margin-top: 15px;
+  }
+  .scene footer,
+  .place {
+    font-size: 12px;
+  }
+  .content {
+    width: 100%;
+    margin-inline: auto;
+  }
+  .content form {
+    font-size: clamp(13px, 3.75vw, 16px);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .content {
+    padding: 12px 0;
+    width: min(360px, 84vw);
+    margin: 0 0 0 2vw;
+  }
+  .brand {
+    width: 62%;
+  }
+  .content form,
+  .joined {
+    margin-top: 15px;
+    font-size: 14px;
+  }
+  .field {
+    margin-top: 10px;
+  }
+  .field input {
+    height: 44px;
+  }
+  .crest {
+    width: 52px;
+  }
+  .scene {
+    padding-block: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop img,
+  .content,
+  .joined,
+  .notice[open] {
+    animation: none;
+  }
+}

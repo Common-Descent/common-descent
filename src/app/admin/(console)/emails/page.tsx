@@ -1,3 +1,4 @@
+import { launchOnly } from '@/lib/launch'
 import { requireAdmin } from '@/lib/admin/auth'
 import { getProducts } from '@/lib/catalog'
 import { dropEmail } from '@/lib/drop-email'
@@ -9,7 +10,7 @@ export const metadata = { title: 'Emails' }
 export default async function Emails() {
   await requireAdmin()
   const products = await getProducts()
-  const options = { origin: absolute('/'), unsubscribe: absolute('/unsubscribe#preview') }
+  const options = { launchOnly, origin: absolute('/'), unsubscribe: absolute('/unsubscribe#preview') }
   const messages = [
     { label: 'All releases', ...dropEmail(options) },
     ...products.map(({ name, slug, sizes }) => ({

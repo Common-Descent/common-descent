@@ -1,3 +1,4 @@
+import { launchOnly } from '@/lib/launch'
 import { getProduct } from '@/lib/catalog'
 import { SIZES } from '@/content/products'
 import { sendListReceipt } from '@/lib/list-email'
@@ -24,6 +25,8 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 })
   }
   const { email, product, size, source } = parsed.data
+  if (launchOnly && product != null)
+    return Response.json({ ok: false, error: 'Only the drop list is open.' }, { status: 400 })
   const piece = product ? await getProduct(product) : null
   if (product != null && !piece) return Response.json({ ok: false, error: 'Unknown piece.' }, { status: 400 })
   if ((size && !piece?.sizes.includes(size)) || source === 'checkout')
@@ -45,7 +48,10 @@ export async function POST(request: Request) {
     const unknown = /unknown product|invalid email/.test(error.message)
     console.error('[waitlist] join failed:', error.message)
     return Response.json(
-      { ok: false, error: unknown ? 'We could not add you to that list.' : 'Something went wrong. Please try again.' },
+      {
+        ok: false,
+        error: unknown ? 'We could not add you to that list.' : 'Something went wrong. Please try again.',
+      },
       { status: unknown ? 400 : 500 },
     )
   }
