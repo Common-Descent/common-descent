@@ -132,8 +132,8 @@
 }
 .content h2,
 .joined p {
-  font: italic 400 clamp(24px, 1.95vw, 30px)/1.28 var(--font-invitation), var(--font-serif);
-  letter-spacing: -0.018em;
+  font: 400 clamp(25px, 2vw, 31px)/1.28 var(--font-invitation), var(--font-serif);
+  letter-spacing: 0;
   margin: 0;
   text-wrap: balance;
 }
@@ -332,7 +332,7 @@
   }
   .content h2,
   .joined p {
-    font-size: clamp(20px, 5.9vw, 25px);
+    font-size: clamp(20px, 6.2vw, 26px);
   }
   .legal {
     gap: 16px;

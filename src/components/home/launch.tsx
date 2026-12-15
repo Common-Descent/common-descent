@@ -6,9 +6,9 @@ import { Emblem, Wordmark } from '@/components/brand/marks'
 import styles from './launch.module.css'
 
 const invitation = localFont({
-  src: './fonts/bodoni-moda-italic.woff2',
+  src: './fonts/eb-garamond.woff2',
   weight: '400',
-  style: 'italic',
+  style: 'normal',
   variable: '--font-invitation',
   adjustFontFallback: 'Times New Roman',
 })
