@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/store/store-link'
 import { notFound } from 'next/navigation'
 import { Suspense, type ReactNode } from 'react'
 import { BuyBox } from '@/components/product/buy-box'
@@ -10,9 +10,11 @@ import { ProductCard } from '@/components/store/product-card'
 import { Reveal } from '@/components/store/reveal'
 import { PRODUCTS } from '@/content/products'
 import { getProduct, getProducts } from '@/lib/catalog'
-import { env } from '@/lib/env'
+import { pageMeta, absolute, organization } from '@/lib/discovery'
+import { looks } from '@/content/looks'
+import { JsonLd } from '@/components/store/json-ld'
 import { personalize } from '@/lib/personalization/engine'
-import { badgeLabel, formatPrice, type Product } from '@/lib/product'
+import { type Product } from '@/lib/product'
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }))
@@ -22,16 +24,12 @@ export async function generateMetadata({ params }: PageProps<'/products/[slug]'>
   const { slug } = await params
   const product = await getProduct(slug)
   if (!product) return {}
-  return {
-    title: `${product.name} — ${product.colorway}`,
-    description: product.summary,
-    alternates: { canonical: `/products/${product.slug}` },
-    openGraph: {
-      title: `${product.name} — Common Descent`,
-      description: product.tagline,
-      images: [{ url: product.images[0].src, width: product.images[0].width, height: product.images[0].height }],
-    },
-  }
+  return pageMeta(
+    '/products/' + slug,
+    product.name + ' · ' + (looks[slug]?.type ?? product.category),
+    product.summary + ' Coming soon. Join the drop list.',
+    product.customGallery ? product.images[0].src : slug,
+  )
 }
 
 /**
@@ -57,22 +55,31 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
   return (
     <>
       <ProductJsonLd product={product} />
-      <section className="pt-24 md:pt-[104px]">
-        <div className="mx-auto max-w-[1600px] md:grid md:grid-cols-12 md:gap-10 md:px-10 md:pt-6">
-          <div className="md:col-span-7 xl:col-span-8">
-            <Gallery slug={product.slug} name={product.name} images={product.images} />
+      <section className="bg-paper pt-24 md:pt-[104px]">
+        <div className="product-layout">
+          <div className="product-visuals">
+            <Gallery
+              slug={product.slug}
+              name={product.name}
+              images={
+                product.customGallery
+                  ? product.images
+                  : [
+                      { src: looks[slug].image, alt: looks[slug].alt, label: 'On body', width: 1254, height: 625 },
+                      ...product.images,
+                    ]
+              }
+            />
           </div>
-          <div className="px-5 pb-16 pt-8 md:col-span-5 md:px-0 md:pt-0 xl:col-span-4">
-            <div className="md:sticky md:top-[128px]">
+          <div className="product-info">
+            <div className="mx-auto max-w-lg">
               <BuyBox product={product} />
             </div>
           </div>
         </div>
       </section>
 
-      <Details product={product} />
-      <Story product={product} />
-
+      {(product.story.length > 0 || looks[slug]) && <Story product={product} />}
       {others.length > 0 && (
         <Suspense fallback={<Pairs products={others} />}>
           <PersonalizedPairs current={product.slug} />
@@ -85,15 +92,11 @@ async function ProductView({ params }: { params: PageProps<'/products/[slug]'>['
 function ProductSkeleton() {
   return (
     <section className="pt-24 md:pt-[104px]" aria-busy="true" aria-label="Loading product">
-      <div className="mx-auto max-w-[1600px] md:grid md:grid-cols-12 md:gap-10 md:px-10 md:pt-6">
-        <div className="md:col-span-7 xl:col-span-8">
-          <div className="grid gap-2 md:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className={`aspect-[496/358] animate-pulse bg-bone/70 ${i > 0 ? 'hidden md:block' : ''}`} />
-            ))}
-          </div>
+      <div className="product-layout">
+        <div className="product-visuals">
+          <div className="lookbook animate-pulse bg-bone/70" />
         </div>
-        <div className="space-y-5 px-5 pb-16 pt-8 md:col-span-5 md:px-0 md:pt-0 xl:col-span-4">
+        <div className="product-info space-y-5">
           <div className="h-3 w-32 bg-bone" />
           <div className="h-12 w-4/5 bg-bone" />
           <div className="h-4 w-24 bg-bone" />
@@ -134,90 +137,33 @@ function Pairs({ products, personalized }: { products: Product[]; personalized?:
       <div className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-28">
         <div className="flex items-end justify-between border-b border-ink/15 pb-6">
           <div>
-            <p className="eyebrow text-taupe">Chapter One</p>
-            <h2 className="display mt-3 text-5xl md:text-6xl">Complete the chapter</h2>
+            <h2 className="display mt-3 text-4xl md:text-5xl">More from Chapter One</h2>
           </div>
-          <Link href="/shop" className="eyebrow link-under mb-2 hidden shrink-0 sm:inline-block" data-track="pairs:shop">
-            Shop all
+          <Link
+            href="/shop"
+            className="eyebrow link-under mb-2 hidden shrink-0 sm:inline-block"
+            data-track="pairs:shop"
+          >
+            View all
           </Link>
         </div>
-        {shown.length === 1 ? (
-          wrap(shown[0], <PairFeature product={shown[0]} />)
-        ) : (
-          <div className="mt-12 grid gap-12 md:grid-cols-2">{shown.map((p) => wrap(p, <ProductCard product={p} />))}</div>
-        )}
-      </div>
-    </section>
-  )
-}
-
-/** One companion piece: a wide editorial pairing rather than a lone half-width card. */
-function PairFeature({ product }: { product: Product }) {
-  const [front, back] = product.images
-  return (
-    <Link
-      href={`/products/${product.slug}`}
-      className="group mt-12 grid items-center gap-8 md:grid-cols-12 md:gap-10"
-      data-track={`pair:${product.slug}`}
-      data-track-product={product.slug}
-    >
-      <div className="relative aspect-[500/357] overflow-hidden bg-stone/50 md:col-span-7">
-        <Image
-          src={front.src}
-          alt={front.alt}
-          fill
-          sizes="(min-width: 768px) 56vw, 100vw"
-          className="object-cover transition-opacity duration-700 group-hover:opacity-0"
-        />
-        {back && (
-          <Image
-            src={back.src}
-            alt=""
-            fill
-            sizes="(min-width: 768px) 56vw, 100vw"
-            className="object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
-          />
-        )}
-        <span className={`eyebrow absolute left-4 top-4 px-2.5 py-1.5 !text-[9.5px] ${product.status === 'live' ? 'bg-ivory text-ink' : 'bg-ink text-ivory'}`}>{badgeLabel(product)}</span>
-      </div>
-      <div className="md:col-span-4 md:col-start-9">
-        <p className="eyebrow text-taupe">{product.styleCode}</p>
-        <h3 className="display mt-3 text-5xl">{product.name}</h3>
-        <p className="mt-2 text-sm text-taupe">{product.colorway}</p>
-        <p className="mt-6 max-w-md leading-relaxed text-ink/75">{product.tagline}</p>
-        <p className="mt-6 text-sm">
-          {product.status === 'live' ? formatPrice(product.priceCents, product.currency) : product.launchLabel ?? 'Coming soon'}
-        </p>
-        <span className="btn btn-outline mt-8">
-          <span>{product.status === 'live' ? 'Discover the piece' : 'Join the waitlist'}</span>
-        </span>
-      </div>
-    </Link>
-  )
-}
-
-function Details({ product }: { product: Product }) {
-  return (
-    <section className="grain bg-ink text-ivory">
-      <div className="relative z-[2] mx-auto max-w-[1600px] px-5 py-24 md:px-10 md:py-36">
-        <div className="grid gap-6 md:grid-cols-12">
-          <p className="eyebrow pt-3 text-gold md:col-span-3">The details</p>
-          <h2 className="display text-[clamp(2.5rem,5vw,4.75rem)] md:col-span-9">{product.tagline}</h2>
-        </div>
-        <div className="mt-20 grid gap-16 md:grid-cols-3 md:gap-10">
-          {product.features.map((f, i) => {
-            const img = product.images[f.image]
-            return (
-              <Reveal key={f.title} delay={i * 120}>
-                <div className="relative overflow-hidden" style={{ aspectRatio: `${img.width} / ${img.height}` }}>
-                  <Image src={img.src} alt={img.alt} fill sizes="(min-width: 768px) 30vw, 100vw" quality={90} className="object-cover" />
-                </div>
-                <p className="eyebrow mt-6 text-ivory/55">{f.eyebrow}</p>
-                <h3 className="display mt-3 text-4xl">{f.title}</h3>
-                <p className="mt-4 max-w-sm text-sm leading-relaxed text-ivory/70">{f.body}</p>
-              </Reveal>
-            )
-          })}
+        <div className="mt-10 grid gap-10 md:grid-cols-2">
+          {shown.map((p) => wrap(p, <ProductCard pending={!personalized} product={p} />))}
+          {shown.length === 1 && (
+            <Link href="/story" className="relative group aspect-[4/5] md:aspect-[6/7] overflow-hidden">
+              <Image
+                fill
+                sizes="(min-width: 768px) 45vw,100vw"
+                src="/editorial/chapter-one-mobile.webp"
+                alt="Chapter One on the veranda"
+                className="object-cover transition-transform duration-1000 group-hover:scale-105"
+              />
+              <span className="absolute inset-0 bg-linear-to-t from-black/65 to-transparent flex flex-col justify-end text-paper p-8">
+                <span className="display text-4xl md:text-5xl">The story of the cloth</span>
+                <span className="link-under mt-4 text-sm">Read the story →</span>
+              </span>
+            </Link>
+          )}
         </div>
       </div>
     </section>
@@ -225,63 +171,84 @@ function Details({ product }: { product: Product }) {
 }
 
 function Story({ product }: { product: Product }) {
+  const style = looks[product.slug]?.styling
+  const textile = looks[product.slug]?.textile
+  const image = textile ?? product.images.at(-1)!
   return (
-    <section className="mx-auto max-w-[1600px] px-5 py-24 md:px-10 md:py-32">
-      <div className="grid gap-12 md:grid-cols-12">
-        <div className="md:col-span-3">
-          <p className="eyebrow text-taupe">The piece</p>
-          <ul className="mt-8 space-y-3">
+    <section className="cloth-story">
+      <Reveal className="relative min-h-72 md:min-h-[34rem]">
+        <Image src={image.src} alt={image.alt} fill sizes="(min-width: 768px) 50vw,100vw" className="object-cover" />
+      </Reveal>
+      <Reveal className="cloth-notes">
+        <p className="eyebrow text-[#86501c]">Design notes</p>
+        <h2 className="display mt-6 mb-5 text-[clamp(1.85rem,2.6vw,3rem)]">
+          {product.tagline === product.summary ? product.name : product.tagline}
+        </h2>
+        {product.story.map((s, i) => (
+          <p key={i} className="mt-3 leading-relaxed text-ink/80">
+            {s}
+          </p>
+        ))}
+        {!!product.palette.length && (
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 my-7">
             {product.palette.map((c) => (
-              <li key={c.hex} className="flex items-center gap-3 text-sm">
-                <span className="h-6 w-6 rounded-full ring-1 ring-ink/10" style={{ background: c.hex }} />
+              <li className="flex items-center gap-2 text-xs" key={c.hex}>
+                <span className="size-3 rounded-full ring-1 ring-ink/10" style={{ background: c.hex }} />
                 {c.name}
               </li>
             ))}
           </ul>
-        </div>
-        <div className="space-y-8 md:col-span-8 md:col-start-5">
-          {product.story.map((para, i) => (
-            <Reveal key={i} delay={i * 100}>
-              <p className={i === 0 ? 'display text-[clamp(1.9rem,3vw,2.9rem)] !leading-[1.12]' : 'max-w-2xl text-lg leading-relaxed text-ink/75'}>{para}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
+        )}
+        {style && (
+          <div className="border-t border-ink/15 pt-5 mt-5">
+            <h3 className="font-medium text-sm">Styling</h3>
+            <p className="mt-2 leading-relaxed text-sm text-ink/80">{style}</p>
+          </div>
+        )}
+        <Link className="link-under mt-7 inline-block text-sm" href={textile?.href ?? '/story'}>
+          Explore the textiles →
+        </Link>
+      </Reveal>
     </section>
   )
 }
-
 function ProductJsonLd({ product }: { product: Product }) {
-  const availability =
-    product.status === 'live'
-      ? 'https://schema.org/InStock'
-      : product.status === 'waitlist'
-        ? 'https://schema.org/PreOrder'
-        : 'https://schema.org/OutOfStock'
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.summary,
-    sku: product.styleCode,
-    color: product.colorway,
-    category: product.category,
-    brand: { '@type': 'Brand', name: 'Common Descent' },
-    image: product.images.slice(0, 4).map((i) => new URL(i.src, env.siteUrl).toString()),
-    material: product.materials[0]?.value,
-    offers: {
-      '@type': 'Offer',
-      url: new URL(`/products/${product.slug}`, env.siteUrl).toString(),
-      priceCurrency: product.currency.toUpperCase(),
-      price: (product.priceCents / 100).toFixed(2),
-      availability,
-    },
-  }
+  const url = absolute('/products/' + product.slug)
+  // Publish offers only when checkout can accept orders and prices are final.
   return (
-    <script
-      type="application/ld+json"
-      // JSON.stringify output with `<` escaped is safe to inline
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    <JsonLd
+      data={{
+        '@graph': [
+          {
+            '@type': 'Product',
+            '@id': url + '#product',
+            url,
+            name: product.name,
+            description: product.summary,
+            sku: product.styleCode,
+            color: product.colorway,
+            category: looks[product.slug]?.type ?? product.category,
+            brand: organization,
+            image: product.images.map((i) => absolute(i.src)),
+            material: product.materials[0]?.value,
+            size: product.sizes,
+            additionalProperty: [
+              {
+                '@type': 'PropertyValue',
+                name: 'Release',
+                value: product.launchLabel ?? (product.status === 'sold_out' ? 'Sold out' : 'First release'),
+              },
+            ],
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Shop', item: absolute('/shop') },
+              { '@type': 'ListItem', position: 2, name: product.name, item: url },
+            ],
+          },
+        ],
+      }}
     />
   )
 }

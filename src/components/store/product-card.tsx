@@ -1,70 +1,79 @@
+import { QuickShop } from '@/components/store/quick-shop'
+import { looks } from '@/content/looks'
 import Image from 'next/image'
-import Link from 'next/link'
-import { badgeLabel, formatPrice, statusLabel, type Product } from '@/lib/product'
+import { FabricDetail } from './fabric-detail'
+import Link from '@/components/store/store-link'
+import { statusLabel, type Product } from '@/lib/product'
 
 export function ProductCard({
   product,
-  priority,
   note,
-  sizes = '(min-width: 768px) 45vw, 100vw',
+  priority = false,
+  pending = false,
 }: {
   product: Product
-  priority?: boolean
   note?: string
-  sizes?: string
+  priority?: boolean
+  pending?: boolean
 }) {
-  const [front, back] = product.images
-  const live = product.status === 'live'
+  const look = product.customGallery ? undefined : looks[product.slug]
+  const front = product.images[look ? 0 : 1]
+  const detail = product.images[6]
   return (
-    <Link
-      href={`/products/${product.slug}`}
-      className="group block"
-      data-track={`card:${product.slug}`}
-      data-track-product={product.slug}
-    >
-      <div className="relative aspect-[496/358] overflow-hidden bg-stone/50">
-        <Image
-          src={front.src}
-          alt={front.alt}
-          fill
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : undefined}
-          sizes={sizes}
-          className="object-cover transition-[opacity,transform] duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.02] group-hover:opacity-0"
-        />
-        {back && (
+    <article className="relative">
+      <div className="relative aspect-[4/5] md:aspect-[6/7] overflow-hidden bg-neutral-100">
+        <Link
+          href={`/products/${product.slug}`}
+          className="group absolute inset-0"
+          data-track={`card:${product.slug}`}
+          data-track-product={product.slug}
+        >
           <Image
-            src={back.src}
-            alt=""
+            src={look?.image ?? product.images[0].src}
+            loading={priority ? 'eager' : 'lazy'}
+            alt={look?.alt ?? product.images[0].alt}
             fill
-            sizes={sizes}
-            className="object-cover opacity-0 transition-[opacity,transform] duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.02] group-hover:opacity-100"
+            sizes="(min-width: 640px) 46vw, 92vw"
+            className="object-cover"
           />
-        )}
-        <div className="absolute left-4 top-4 flex gap-2">
-          <span className={`eyebrow px-2.5 py-1.5 !text-[9.5px] ${live ? 'bg-ivory text-ink' : 'bg-ink text-ivory'}`}>
-            {badgeLabel(product)}
-          </span>
-          {note && <span className="eyebrow bg-gold/90 px-2.5 py-1.5 !text-[9.5px] text-ink">{note}</span>}
-        </div>
-      </div>
-      <div className="mt-5 flex items-start justify-between gap-6">
-        <div>
-          <p className="eyebrow text-taupe">{product.styleCode}</p>
-          <h3 className="display mt-2 text-3xl md:text-[2.1rem]">{product.name}</h3>
-          <p className="mt-1.5 text-sm text-taupe">{product.colorway}</p>
-        </div>
-        <div className="pt-6 text-right">
-          {live ? (
-            <p className="tabular text-sm">{formatPrice(product.priceCents, product.currency)}</p>
-          ) : (
-            <p className="text-sm text-taupe">{statusLabel(product)}</p>
+          {front && (
+            <Image
+              src={front.src}
+              alt=""
+              fill
+              sizes="(min-width: 640px) 46vw, 92vw"
+              className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100"
+            />
           )}
-          <p className="eyebrow mt-2 inline-block !text-[10px] opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-            {live ? 'Shop' : 'Join waitlist'} →
-          </p>
-        </div>
+        </Link>
+        {!pending && detail && <FabricDetail name={product.name} image={detail} />}
       </div>
-    </Link>
+      <Link
+        href={`/products/${product.slug}`}
+        className="group block"
+        data-track={`card:${product.slug}`}
+        data-track-product={product.slug}
+      >
+        <div className="mt-4 flex justify-between gap-4 text-sm">
+          <h3 className="font-medium">{product.name}</h3>
+          <span className="eyebrow shrink-0 text-[#894810]">{statusLabel(product)}</span>
+        </div>
+        <p className="mt-1 text-[13px] text-neutral-600">
+          {product.colorway}
+          {note && ` · ${note}`}
+        </p>
+      </Link>
+      {/* The streamed shell can be replaced before hydration. Keep navigation native until the final card mounts. */}
+      {pending ? (
+        <Link
+          href={`/products/${product.slug}`}
+          className="mt-3 flex min-h-[49px] items-center border-t border-black/15 pt-1 text-sm underline underline-offset-4"
+        >
+          View details
+        </Link>
+      ) : (
+        <QuickShop slug={product.slug} />
+      )}
+    </article>
   )
 }

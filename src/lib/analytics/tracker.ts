@@ -55,6 +55,7 @@ type SessionInfo = {
 }
 
 let started = false
+let listening=false
 let queue: TrackEvent[] = []
 const dirtyViews = new Map<string, PageView>()
 let current: PageView | null = null
@@ -183,7 +184,9 @@ export function flush(beacon = false) {
     navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }))
     return
   }
-  fetch(ENDPOINT, { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {})
+  fetch(ENDPOINT, { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(
+    () => {},
+  )
 }
 
 function finishView() {
@@ -219,6 +222,8 @@ export function startTracker() {
   started = true
   ensureVisitor()
   ensureSession()
+  if(listening)return
+  listening=true
   window.addEventListener('pointerdown', markActive, { passive: true })
   window.addEventListener('keydown', markActive, { passive: true })
   window.addEventListener('pointermove', markActive, { passive: true })
@@ -240,6 +245,9 @@ export function startTracker() {
 }
 
 export function stopTracker() {
+  visitorId = null
+  current = null
+  session = null
   queue = []
   dirtyViews.clear()
   started = false

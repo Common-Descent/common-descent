@@ -36,6 +36,7 @@ export function SizeGuide({
   rows,
   open,
   onClose,
+  sizes,
   selected,
   onSelect,
 }: {
@@ -45,6 +46,7 @@ export function SizeGuide({
   rows: MeasurementRow[]
   open: boolean
   onClose: () => void
+  sizes: Size[]
   selected: Size | null
   onSelect: (s: Size) => void
 }) {
@@ -138,7 +140,7 @@ export function SizeGuide({
                   <thead>
                     <tr className="text-left">
                       <th className="eyebrow py-3 pr-4 font-medium text-taupe">Garment, {unit}</th>
-                      {SIZES.map((s) => (
+                      {sizes.map((s) => (
                         <th key={s} className="py-3 text-center">
                           <button
                             onClick={() => onSelect(s)}
@@ -158,7 +160,7 @@ export function SizeGuide({
                           {r.name}
                           <span className="block text-[11px] text-taupe">{r.how}</span>
                         </th>
-                        {SIZES.map((s) => (
+                        {sizes.map((s) => (
                           <td key={s} className={`py-3 text-center ${selected === s ? 'bg-bone/70 font-medium' : ''}`}>
                             {fmt(r.values[s], unit)}
                           </td>
@@ -171,7 +173,7 @@ export function SizeGuide({
                           Fits body chest
                           <span className="block text-[11px]">Approximate, for the intended relaxed fit</span>
                         </th>
-                        {SIZES.map((s) => (
+                        {sizes.map((s) => (
                           <td key={s} className={`py-3 text-center text-xs ${selected === s ? 'bg-bone/70 text-ink' : ''}`}>
                             {fmt(fitRow.range![s][0], unit)}–{fmt(fitRow.range![s][1], unit)}
                           </td>
@@ -223,7 +225,7 @@ export function SizeGuide({
             </div>
             {rec && (
               <div className="mt-4 text-sm" aria-live="polite">
-                {rec.size ? (
+                {rec.size && sizes.includes(rec.size) ? (
                   <div className="flex flex-wrap items-center gap-4">
                     <p>
                       We suggest <span className="serif text-2xl">{rec.size}</span>
@@ -242,8 +244,7 @@ export function SizeGuide({
                   </div>
                 ) : (
                   <p className="text-taupe">
-                    That is outside our current size range ({rec.note === 'below' ? 'smaller than XS' : 'larger than XXL'}). Join
-                    the list and tell us — it shapes what we make next.
+                    We can’t suggest an offered size for this measurement. Contact client care for help.
                   </p>
                 )}
               </div>

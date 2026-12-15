@@ -2,15 +2,21 @@
 
 import { useSyncExternalStore } from 'react'
 import { readCookie, safeLocal, saveLocal, writeCookie } from '@/lib/browser'
-import { trackingAllowed } from '@/lib/consent'
+import { subscribeConsent, trackingAllowed } from '@/lib/consent'
 import { apply, decodeProfile, emptyProfile, encodeProfile, PROFILE_COOKIE, type Profile, type Signal } from './profile'
 
 const KEY = 'cd_profile'
 let profile: Profile | null = null
 const listeners = new Set<() => void>()
 const SERVER_SNAPSHOT = emptyProfile()
+if (typeof window !== 'undefined')
+  subscribeConsent(() => {
+    profile = null
+    listeners.forEach((l) => l())
+  })
 
 function load(): Profile {
+  if (!trackingAllowed()) return SERVER_SNAPSHOT
   if (profile) return profile
   if (typeof window === 'undefined') return SERVER_SNAPSHOT
   const local = safeLocal<Profile | null>(KEY, null)

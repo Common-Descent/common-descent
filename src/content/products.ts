@@ -42,7 +42,7 @@ export type ProductContent = {
   tagline: string
   summary: string
   story: string[]
-  fit: { label: string; note: string; bodyChestM: [number, number] }
+  fit: { label: string; note: string; bodyChestM?: [number, number] }
   highlights: string[]
   materials: Spec[]
   construction: Spec[]
@@ -87,12 +87,12 @@ export const PRODUCTS: ProductContent[] = [
     name: 'Madras Night Rugby',
     colorway: 'Midnight Madras',
     category: 'Knitwear',
-    tagline: 'Heavy navy terry, a raw-edged band of two Madras checks.',
+    tagline: 'The meeting of two Madras checks',
     summary:
-      'A boxy, dropped-shoulder rugby in dense 380 gsm cotton French terry, crossed by a raw-edged band of yarn-dyed Madras — small check on the right, large check on the left — under a cream twill collar.',
+      'A boxy rugby shirt in heavyweight cotton French terry. Dropped shoulders, a cream twill collar and a raw-edged band of yarn-dyed Madras.',
     story: [
-      'The rugby shirt, recut in the colours of a coastal night. Madras cloth — first woven along the Coromandel coast and carried around the world — is set in a raw-edged band across a heavy, matte navy body.',
-      'Two checks meet at the centre and run down each arm: a small rust-and-mustard check on the wearer’s right, a broad burgundy-and-tan check on the left. From every side the band reads a little differently.',
+      'On the Coromandel coast, weavers build the checks of Madras cloth into the weave with yarns dyed before they reach the loom.',
+      'The right sleeve carries a small rust and mustard check. A wider burgundy and tan check runs down the left. The two meet at the centre of the chest and again across the back.',
     ],
     fit: {
       label: 'Relaxed, boxy',
@@ -181,7 +181,7 @@ export const PRODUCTS: ProductContent[] = [
     ],
     tags: ['knit', 'rugby', 'madras', 'navy', 'pattern', 'french-terry', 'top'],
     pairsWith: ['indigo-repair-overshirt'],
-    defaults: { priceCents: 18500, status: 'live', launchLabel: null },
+    defaults: { priceCents: 18500, status: 'waitlist', launchLabel: 'Coming soon' },
   },
   {
     slug: 'indigo-repair-overshirt',
@@ -189,12 +189,12 @@ export const PRODUCTS: ProductContent[] = [
     name: 'Indigo Repair Overshirt',
     colorway: 'Washed Indigo',
     category: 'Overshirts',
-    tagline: 'Rigid indigo denim, patched with five cloths and mended in blue.',
+    tagline: 'Five cloths in indigo',
     summary:
-      'A relaxed overshirt in 340 gsm rigid denim, laid with herringbone, plaid and small woven motifs, and marked at its joins with deliberate clusters of hand-look running stitch.',
+      'A relaxed overshirt in 340 gsm rigid denim. Herringbone, plaid and woven motifs are joined with small clusters of blue running stitch.',
     story: [
-      'An overshirt built the way good indigo cloth has always been kept alive: by patching it. Indigo takes its name from the land that grew it — from the Greek indikón, “from India” — and was worn, mended and handed on long before it was ever washed to look old.',
-      'Five fabrics are laid onto a continuous denim body and edged clean. Small clusters of blue running stitch mark the joins the way a careful hand would mend them, and the wordmark sits quietly on a single plaid patch at the hem.',
+      'The first layer is a single denim shirt. Look closer and you’ll see where the direction of the weave changes, from the broken lines of herringbone to the crossing threads of plaid.',
+      'The blue stitches at each join borrow from the practice of patching well-worn cloth. A small embroidered wordmark sits on the plaid at the hem.',
     ],
     fit: {
       label: 'Relaxed, straight',
@@ -284,7 +284,7 @@ export const PRODUCTS: ProductContent[] = [
     ],
     tags: ['woven', 'overshirt', 'denim', 'indigo', 'patchwork', 'repair', 'outerwear'],
     pairsWith: ['madras-night-rugby'],
-    defaults: { priceCents: 26500, status: 'waitlist', launchLabel: 'Chapter One — second release' },
+    defaults: { priceCents: 26500, status: 'waitlist', launchLabel: 'Coming soon' },
   },
 ]
 

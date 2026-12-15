@@ -1,6 +1,6 @@
 import 'server-only'
 import { cacheLife, cacheTag, io } from 'next/cache'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { serviceClient } from '@/lib/supabase/clients'
 import type { Product } from '@/lib/product'
 import { decodeProfile, PROFILE_COOKIE, segmentOf, topProduct, type Profile } from './profile'
@@ -28,7 +28,11 @@ export type Ranked = {
 
 export async function readProfile(): Promise<Profile> {
   const store = await cookies()
-  return decodeProfile(store.get(PROFILE_COOKIE)?.value)
+  return decodeProfile(
+    store.get('cd_consent')?.value === 'granted' && (await headers()).get('sec-gpc') !== '1'
+      ? store.get(PROFILE_COOKIE)?.value
+      : undefined,
+  )
 }
 
 /** Live slot performance over the last 30 days, cached for a few minutes. */
@@ -127,6 +131,9 @@ export function rank(products: Product[], profile: Profile, stats: VariantStat[]
  * baked into a prerender or a partial prefetch: `io()` keeps it out of both.
  */
 export async function personalize(products: Product[], slot: string): Promise<Ranked[]> {
+  if ((await cookies()).get('cd_consent')?.value !== 'granted' || (await headers()).get('sec-gpc') === '1') {
+    return products.map((product) => ({ product, reason: 'merchandised', score: 0 }))
+  }
   const [profile, stats] = await Promise.all([readProfile(), getVariantStats()])
   await io()
   return rank(products, profile, stats, slot)

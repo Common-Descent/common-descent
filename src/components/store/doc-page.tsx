@@ -25,7 +25,7 @@ export function DocPage({
         {updated && <p className="eyebrow mt-6 !text-[10px] text-taupe">Last updated {updated}</p>}
       </header>
 
-      <div className="mx-auto grid max-w-[1600px] gap-12 border-t border-ink/15 px-5 pb-32 pt-12 md:grid-cols-12 md:px-10 md:pt-16">
+      <div className="mx-auto grid grid-cols-1 max-w-[1600px] gap-12 border-t border-ink/15 px-5 pb-32 pt-12 md:grid-cols-12 md:px-10 md:pt-16">
         <nav aria-label="On this page" className="md:col-span-3">
           <ol className="flex gap-x-6 gap-y-2 overflow-x-auto text-sm no-scrollbar md:sticky md:top-32 md:flex-col">
             {sections.map((s, i) => (
@@ -39,7 +39,7 @@ export function DocPage({
           </ol>
         </nav>
 
-        <div className="space-y-20 md:col-span-8 md:col-start-5">
+        <div className="min-w-0 space-y-20 md:col-span-8 md:col-start-5">
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="scroll-mt-32">
               <h2 className="display text-4xl md:text-5xl">{s.title}</h2>

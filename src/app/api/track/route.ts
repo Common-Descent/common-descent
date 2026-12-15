@@ -49,6 +49,14 @@ export async function POST(request: Request) {
   if (Number(request.headers.get('content-length') ?? 0) > 64_000) {
     return new Response('Payload too large', { status: 413 })
   }
+  if (
+    request.headers.get('sec-gpc') === '1' ||
+    !request.headers
+      .get('cookie')
+      ?.split(';')
+      .some((c) => c.trim() === 'cd_consent=granted')
+  )
+    return noContent()
   if (request.headers.get('cookie')?.includes('cd_internal=1')) return noContent()
 
   const ua = classify(request.headers.get('user-agent'))

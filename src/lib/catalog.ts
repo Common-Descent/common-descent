@@ -1,4 +1,5 @@
 import 'server-only'
+import { editorialSchema, type Editorial } from './editorial'
 import { cacheLife, cacheTag } from 'next/cache'
 import { PRODUCTS, SIZES, type ProductStatus, type Size } from '@/content/products'
 import { publicClient } from '@/lib/supabase/clients'
@@ -9,16 +10,14 @@ type ProductRow = {
   style_code: string
   name: string
   colorway: string
-  price_cents: number
-  currency: string
+  editorial: Editorial | null
   status: ProductStatus
-  launch_label: string | null
+
   sizes: string[] | null
-  inventory: Record<string, number> | null
+
   tags: string[] | null
   featured: boolean
   sort_order: number
-  stripe_price_id: string | null
 }
 
 function localProducts(): Product[] {
@@ -40,23 +39,43 @@ function localProducts(): Product[] {
 function merge(rows: ProductRow[]): Product[] {
   const out: Product[] = []
   for (const row of rows) {
-    const c = PRODUCTS.find((p) => p.slug === row.slug)
-    if (!c) continue // no editorial content/imagery yet — keep it off the storefront
+    const seed = PRODUCTS.find((p) => p.slug === row.slug)
+    const e = row.editorial && editorialSchema.parse(row.editorial)
+    const customGallery = !!e?.images.length
+    const images = customGallery ? e!.images : seed?.images
+    if (!images?.length || (!seed && !e)) throw new Error('Missing published content for ' + row.slug)
+    const defaults = { priceCents: 0, status: 'waitlist' as const, launchLabel: 'Coming soon' }
     out.push({
-      ...c,
-      name: row.name || c.name,
-      colorway: row.colorway || c.colorway,
-      styleCode: row.style_code || c.styleCode,
-      tags: row.tags?.length ? row.tags : c.tags,
-      priceCents: row.price_cents,
-      currency: row.currency ?? 'usd',
+      defaults,
+      customGallery,
+      images,
+      slug: row.slug,
+      category: e?.category ?? seed!.category,
+      summary: e?.summary ?? seed!.summary,
+      tagline: seed?.tagline ?? e!.summary,
+      story: e ? e.story.split(/\n+/).filter(Boolean) : seed!.story,
+      fit: e ? { label: 'Fit', note: e.fit } : seed!.fit,
+      materials: e?.fabric ? [{ label: 'Fabric', value: e.fabric }] : (seed?.materials ?? []),
+      care: e ? e.care.split(/\n+/).filter(Boolean) : seed!.care,
+      construction: seed?.construction ?? [],
+      features: customGallery ? [] : seed!.features,
+      highlights: seed?.highlights ?? [],
+      measurements: seed?.measurements ?? [],
+      palette: seed?.palette ?? [],
+      pairsWith: seed?.pairsWith ?? [],
+      name: row.name,
+      colorway: row.colorway,
+      styleCode: row.style_code,
+      tags: row.tags ?? [],
+      priceCents: 0,
+      currency: 'usd',
       status: row.status,
-      launchLabel: row.launch_label,
-      sizes: (row.sizes?.filter((s): s is Size => (SIZES as readonly string[]).includes(s)) ?? [...SIZES]),
-      inventory: (row.inventory ?? {}) as Partial<Record<Size, number>>,
+      launchLabel: 'Coming soon',
+      sizes: row.sizes?.filter((s): s is Size => (SIZES as readonly string[]).includes(s)) ?? [...SIZES],
+      inventory: {},
       featured: row.featured,
       sortOrder: row.sort_order,
-      stripePriceId: row.stripe_price_id,
+      stripePriceId: null,
       source: 'database',
     })
   }
@@ -74,18 +93,14 @@ export async function getProducts(): Promise<Product[]> {
 
   const { data, error } = await client
     .from('products')
-    .select(
-      'slug, style_code, name, colorway, price_cents, currency, status, launch_label, sizes, inventory, tags, featured, sort_order, stripe_price_id',
-    )
-    .neq('status', 'archived')
+    .select('slug, style_code, name, colorway, status, sizes, tags, featured, sort_order, editorial')
+    .eq('status', 'waitlist')
     .order('sort_order', { ascending: true })
 
   if (error) {
-    console.error('[catalog] Supabase read failed, using local catalog:', error.message)
-    return localProducts()
+    throw new Error('Unable to load the storefront catalog', { cause: error })
   }
-  const merged = merge((data ?? []) as ProductRow[])
-  return merged.length ? merged : localProducts()
+  return merge((data ?? []) as ProductRow[])
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {

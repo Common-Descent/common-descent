@@ -2,213 +2,186 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { Emblem } from '@/components/brand/marks'
+import { useEffect, useRef } from 'react'
+import type { Size } from '@/content/products'
 import { useCatalog } from '@/components/providers/catalog'
 import { track } from '@/lib/analytics/tracker'
 import { cart, MAX_ITEM_QTY, useCart, useCartOpen } from '@/lib/cart'
-import { formatPrice } from '@/lib/product'
+import { formatPrice, sizeAvailable } from '@/lib/product'
 import { WaitlistForm } from './waitlist-form'
 
-type CheckoutState = { kind: 'idle' } | { kind: 'loading' } | { kind: 'unavailable' } | { kind: 'error'; message: string; problems?: string[] }
+const close = () => cart.setOpen(false)
 
 export function CartDrawer() {
   const open = useCartOpen()
   const items = useCart()
   const products = useCatalog()
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const [checkout, setCheckout] = useState<CheckoutState>({ kind: 'idle' })
-
-  const lines = items
-    .map((i) => ({ ...i, product: products.find((p) => p.slug === i.slug) }))
-    .filter((l): l is typeof l & { product: NonNullable<typeof l.product> } => Boolean(l.product))
-  const subtotal = lines.reduce((s, l) => s + l.product.priceCents * l.qty, 0)
+  const drawer = useRef<HTMLDialogElement>(null)
+  const lines = items.map((item) => ({ ...item, product: products.find((p) => p.slug === item.slug) }))
   const count = lines.reduce((n, l) => n + l.qty, 0)
+  const subtotal = lines.reduce((n, l) => n + (l.product?.priceCents ?? 0) * l.qty, 0)
 
   useEffect(() => {
-    if (!open) return
+    const dialog = drawer.current!
+    if (!open) {
+      dialog.close()
+      return
+    }
+    dialog.showModal()
     document.documentElement.style.overflow = 'hidden'
-    closeRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && cart.setOpen(false)
-    window.addEventListener('keydown', onKey)
     return () => {
       document.documentElement.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
     }
   }, [open])
 
-  // Reset the checkout message whenever the drawer closes.
-  const [wasOpen, setWasOpen] = useState(open)
-  if (wasOpen !== open) {
-    setWasOpen(open)
-    if (!open) setCheckout({ kind: 'idle' })
-  }
-
-  async function startCheckout() {
-    setCheckout({ kind: 'loading' })
-    track('checkout_start', { value: subtotal / 100, props: { items: count } })
-    try {
-      const res = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ items: lines.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })) }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (res.ok && data.url) {
-        window.location.assign(data.url)
-        return
-      }
-      if (data.error === 'checkout_unavailable') {
-        track('checkout_unavailable', { value: subtotal / 100 })
-        setCheckout({ kind: 'unavailable' })
-        return
-      }
-      setCheckout({
-        kind: 'error',
-        message: data.error === 'unavailable_items' ? 'Some pieces in your bag are no longer available:' : 'Checkout could not start. Please try again.',
-        problems: data.problems,
-      })
-    } catch {
-      setCheckout({ kind: 'error', message: 'Checkout could not start. Please check your connection.' })
-    }
-  }
-
   return (
-    <div className={`fixed inset-0 z-50 ${open ? 'visible' : 'invisible'}`} aria-hidden={!open}>
-      <button
-        aria-label="Close bag"
-        tabIndex={-1}
-        onClick={() => cart.setOpen(false)}
-        className={`absolute inset-0 bg-ink/40 backdrop-blur-[2px] transition-opacity duration-500 ${open ? 'opacity-100' : 'opacity-0'}`}
-        data-track-ignore
-      />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Your bag"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-ivory shadow-2xl transition-transform duration-500 ease-[var(--ease-lux)] ${
-          open ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        <div className="flex h-[72px] items-center justify-between border-b border-ink/10 px-6">
-          <p className="eyebrow tabular">Your bag ({count})</p>
-          <button ref={closeRef} onClick={() => cart.setOpen(false)} className="eyebrow link-line">
+    <dialog
+      ref={drawer}
+      aria-label="Your bag"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === drawer.current) close()
+      }}
+      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[500px] bg-white text-neutral-900 backdrop:bg-black/40"
+    >
+      <div className="flex min-h-full flex-col">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-black/10 bg-white px-5 py-3 md:px-8">
+          <h2 className="font-serif text-3xl">Your bag ({count})</h2>
+          <button className="min-h-11 text-sm underline underline-offset-4" onClick={close}>
             Close
           </button>
         </div>
-
-        {lines.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center px-10 text-center">
-            <Emblem decorative className="w-28 text-ink/80" />
-            <p className="display mt-8 text-4xl">Your bag is empty</p>
-            <p className="mt-3 max-w-xs text-sm text-taupe">Chapter One is two pieces, made with care. Begin there.</p>
-            <Link href="/shop" onClick={() => cart.setOpen(false)} className="btn btn-ink mt-8">
+        {count === 0 ? (
+          <div className="p-5 text-center md:p-8">
+            <Image
+              src="/editorial/chapter-one-mobile.webp"
+              alt="The Chapter One collection"
+              width={1122}
+              height={1402}
+              className="h-[41dvh] w-full object-cover"
+            />
+            <h3 className="my-6 font-serif text-3xl">Your bag is empty</h3>
+            <Link href="/shop" onClick={close} className="btn btn-ink w-full">
               Explore Chapter One
             </Link>
           </div>
         ) : (
-          <>
-            <ul className="flex-1 divide-y divide-ink/10 overflow-y-auto px-6">
-              {lines.map((l) => (
-                <li key={`${l.slug}-${l.size}`} className="flex gap-4 py-6">
-                  <Link
-                    href={`/products/${l.slug}`}
-                    onClick={() => cart.setOpen(false)}
-                    className="relative block aspect-[4/5] w-24 shrink-0 overflow-hidden bg-stone/40"
-                  >
-                    <Image src={l.product.images[0].src} alt={l.product.images[0].alt} fill sizes="96px" className="object-cover" />
-                  </Link>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <div className="flex justify-between gap-4">
-                      <div>
-                        <p className="serif text-xl leading-tight">{l.product.name}</p>
-                        <p className="mt-1 text-xs text-taupe">
-                          {l.product.colorway} · Size {l.size}
-                        </p>
-                      </div>
-                      <p className="tabular text-sm">{formatPrice(l.product.priceCents * l.qty, l.product.currency)}</p>
-                    </div>
-                    <div className="mt-auto flex items-center justify-between pt-4">
-                      <div className="flex items-center border border-ink/20">
-                        <button
-                          className="h-8 w-8 text-lg leading-none"
-                          aria-label="Decrease quantity"
-                          onClick={() => cart.setQty(l.slug, l.size, l.qty - 1)}
-                          data-track="bag:qty-down"
-                        >
-                          −
-                        </button>
-                        <span className="tabular w-6 text-center text-sm">{l.qty}</span>
-                        <button
-                          className="h-8 w-8 text-lg leading-none disabled:opacity-30"
-                          aria-label="Increase quantity"
-                          disabled={l.qty >= MAX_ITEM_QTY}
-                          onClick={() => cart.setQty(l.slug, l.size, l.qty + 1)}
-                          data-track="bag:qty-up"
-                        >
-                          +
-                        </button>
-                      </div>
-                      <button
-                        className="eyebrow link-line text-taupe"
-                        onClick={() => {
-                          cart.remove(l.slug, l.size)
-                          track('remove_from_cart', { product: l.slug, props: { size: l.size } })
-                        }}
-                      >
+          <div className="px-5 md:px-8">
+            <ul className="divide-y divide-black/10">
+              {lines.map(({ product: p, slug, size, qty }) => {
+                const remove = () => {
+                  cart.remove(slug, size)
+                  track('remove_from_cart', { product: slug, props: { size, qty } })
+                }
+                if (!p)
+                  return (
+                    <li key={slug + size} className="py-5 text-sm">
+                      {slug} is no longer listed.{' '}
+                      <button className="underline" onClick={remove}>
                         Remove
                       </button>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <div className="border-t border-ink/10 bg-paper px-6 pb-6 pt-5">
-              <div className="flex items-baseline justify-between">
-                <p className="eyebrow">Subtotal</p>
-                <p className="serif tabular text-2xl">{formatPrice(subtotal)}</p>
-              </div>
-              <p className="mt-1 text-xs text-taupe">Shipping and taxes are calculated at checkout.</p>
-
-              {checkout.kind === 'unavailable' ? (
-                <div className="mt-5 space-y-4">
-                  <div className="border border-ink/15 p-4">
-                    <p className="serif text-xl italic">Checkout opens soon.</p>
-                    <p className="mt-1 text-sm text-taupe">
-                      Your bag is saved on this device. Leave your email and we’ll tell you the moment orders open.
-                    </p>
-                  </div>
-                  <WaitlistForm source="checkout" cta="Notify me" />
-                </div>
-              ) : (
-                <>
-                  {checkout.kind === 'error' && (
-                    <div className="mt-4 text-sm text-oxblood" role="alert">
-                      <p>{checkout.message}</p>
-                      {checkout.problems && (
-                        <ul className="mt-1 list-disc pl-5">
-                          {checkout.problems.map((p) => (
-                            <li key={p}>{p}</li>
-                          ))}
-                        </ul>
+                    </li>
+                  )
+                const limit = Math.min(MAX_ITEM_QTY, p.inventory[size as Size] ?? MAX_ITEM_QTY)
+                const valid = sizeAvailable(p, size as Size) && limit >= qty
+                return (
+                  <li key={slug + size} className="flex gap-3 py-6 sm:gap-5">
+                    <Link
+                      href={'/products/' + slug}
+                      onClick={close}
+                      className="relative block aspect-[3/4] w-[31%] shrink-0 self-start"
+                    >
+                      <Image src={p.images[0].src} alt={p.name} fill sizes="140px" className="object-cover" />
+                    </Link>
+                    <div className="min-w-0 grow">
+                      <div className="flex justify-between gap-2 text-sm font-medium">
+                        <p>{p.name}</p>
+                        <span>{formatPrice(p.priceCents * qty, p.currency)}</span>
+                      </div>
+                      <p className="mt-1 text-xs text-neutral-600">{p.colorway}</p>
+                      <label className="mt-2 flex items-center gap-2 text-sm">
+                        Size
+                        <select
+                          className="h-11 min-w-20 border-b border-black/25 px-2"
+                          value={size}
+                          aria-label={'Size for ' + p.name}
+                          onChange={(e) => {
+                            const next = e.target.value as Size
+                            cart.changeSize(slug, size, next, p.inventory[next] ?? MAX_ITEM_QTY)
+                          }}
+                        >
+                          {!p.sizes.includes(size as Size) && <option disabled>{size}</option>}
+                          {p.sizes.map((s) => {
+                            const other = items.find((i) => i.slug === slug && i.size === s && s !== size)
+                            return (
+                              <option
+                                key={s}
+                                disabled={
+                                  !sizeAvailable(p, s) ||
+                                  qty + (other?.qty ?? 0) > Math.min(MAX_ITEM_QTY, p.inventory[s] ?? MAX_ITEM_QTY)
+                                }
+                              >
+                                {s}
+                              </option>
+                            )
+                          })}
+                        </select>
+                      </label>
+                      {!valid && (
+                        <p className="text-xs text-oxblood">
+                          This selection is unavailable. Update the size or quantity.
+                        </p>
                       )}
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-sm">
+                        <div className="flex items-center border border-black/20">
+                          <button
+                            className="size-11 disabled:opacity-30"
+                            aria-label="Decrease quantity"
+                            disabled={qty === 1}
+                            onClick={() => cart.setQty(slug, size, qty - 1)}
+                          >
+                            −
+                          </button>
+                          <span className="tabular">{qty}</span>
+                          <button
+                            className="size-11 disabled:opacity-30"
+                            aria-label="Increase quantity"
+                            disabled={!valid || qty >= limit}
+                            onClick={() => cart.setQty(slug, size, qty + 1)}
+                          >
+                            +
+                          </button>
+                        </div>
+                        <button className="min-h-11 text-xs underline" onClick={remove}>
+                          Remove
+                        </button>
+                      </div>
                     </div>
-                  )}
-                  <button
-                    onClick={startCheckout}
-                    disabled={checkout.kind === 'loading'}
-                    className="btn btn-ink mt-5 w-full"
-                    data-track="bag:checkout"
-                  >
-                    {checkout.kind === 'loading' ? 'One moment…' : 'Checkout'}
-                  </button>
-                </>
-              )}
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="flex justify-between border-t border-black/10 py-5 text-base" aria-live="polite">
+              <span>Subtotal</span>
+              <span>{formatPrice(subtotal, lines.find((l) => l.product)?.product?.currency)}</span>
             </div>
-          </>
+          </div>
         )}
-      </aside>
-    </div>
+        <div className="mt-auto bg-[#f6f5f2] px-5 py-8 md:px-8">
+          <h3 className="font-serif text-3xl">{count ? 'When orders open' : 'First access'}</h3>
+          <p className="my-4 text-sm">
+            {count
+              ? 'Your bag is saved on this device. Get an email when checkout opens. Saving a piece does not reserve it.'
+              : 'Get an email before each new release.'}
+          </p>
+          <WaitlistForm key={count ? 'checkout' : 'empty'} source={count ? 'checkout' : 'empty-bag'} cta="Notify me" />
+          {count > 0 && (
+            <button onClick={close} className="mt-4 min-h-11 text-sm underline underline-offset-4">
+              Continue shopping
+            </button>
+          )}
+        </div>
+      </div>
+    </dialog>
   )
 }

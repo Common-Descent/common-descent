@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { publicClient } from '@/lib/supabase/clients'
 import { PRODUCTS } from '@/content/products'
 
 const PRODUCT_SLUGS = new Set(PRODUCTS.map((p) => p.slug))
@@ -17,7 +18,19 @@ export async function proxy(request: NextRequest) {
 
   if (pathname.startsWith('/products/')) {
     const slug = decodeURIComponent(pathname.slice('/products/'.length))
-    if (!PRODUCT_SLUGS.has(slug)) {
+    const db = publicClient()
+    let visible = PRODUCT_SLUGS.has(slug)
+    if (db) {
+      const { data, error } = await db
+        .from('products')
+        .select('slug')
+        .eq('slug', slug)
+        .eq('status', 'waitlist')
+        .maybeSingle()
+      if (error) return new NextResponse('Catalog unavailable', { status: 503 })
+      visible = !!data
+    }
+    if (!visible) {
       return NextResponse.rewrite(new URL('/products/_missing/_', request.url))
     }
     return NextResponse.next()

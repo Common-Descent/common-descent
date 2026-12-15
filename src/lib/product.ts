@@ -2,6 +2,7 @@ import type { ProductContent, ProductStatus, Size } from '@/content/products'
 
 /** A product as the storefront renders it: editorial content + live commerce fields. */
 export type Product = ProductContent & {
+  customGallery?: boolean
   priceCents: number
   currency: string
   status: ProductStatus
@@ -17,8 +18,8 @@ export type Product = ProductContent & {
 
 export const isLive = (p: Pick<Product, 'status'>) => p.status === 'live'
 
-export function sizeAvailable(p: Pick<Product, 'status' | 'inventory'>, size: Size) {
-  if (p.status !== 'live') return false
+export function sizeAvailable(p: Pick<Product, 'status' | 'inventory' | 'sizes'>, size: Size) {
+  if (p.status !== 'live' || !p.sizes.includes(size)) return false
   const n = p.inventory[size]
   return n === undefined || n > 0
 }
@@ -34,7 +35,7 @@ export function formatPrice(cents: number, currency = 'usd') {
 export function statusLabel(p: Pick<Product, 'status' | 'launchLabel'>) {
   switch (p.status) {
     case 'live':
-      return 'Available now'
+      return 'First release'
     case 'waitlist':
       return p.launchLabel ?? 'Coming soon'
     case 'sold_out':
@@ -46,5 +47,5 @@ export function statusLabel(p: Pick<Product, 'status' | 'launchLabel'>) {
 
 /** Short badge text for cards. */
 export function badgeLabel(p: Pick<Product, 'status'>) {
-  return p.status === 'live' ? 'Available' : p.status === 'sold_out' ? 'Sold out' : 'Coming soon'
+  return p.status === 'live' ? 'First release' : p.status === 'sold_out' ? 'Sold out' : 'Coming soon'
 }

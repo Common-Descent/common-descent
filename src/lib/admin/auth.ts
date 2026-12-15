@@ -1,4 +1,5 @@
 import 'server-only'
+import {io} from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
@@ -14,6 +15,7 @@ export type AdminState =
 export const getAdmin = cache(async (): Promise<AdminState> => {
   // Always read the request first, so admin pages are never prerendered — even in a
   // build made before Supabase keys exist, which would otherwise bake in a redirect.
+  await io()
   await cookies()
   const supabase = await sessionClient()
   if (!supabase) return { state: 'unconfigured' }

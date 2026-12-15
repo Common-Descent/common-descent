@@ -1,6 +1,7 @@
-import type { Metadata } from 'next'
+import { pageMeta, absolute, organization } from '@/lib/discovery'
+import { JsonLd } from '@/components/store/json-ld'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/store/store-link'
 import { Emblem } from '@/components/brand/marks'
 import { ProductCard } from '@/components/store/product-card'
 import { Reveal } from '@/components/store/reveal'
@@ -8,11 +9,11 @@ import { WaitlistForm } from '@/components/store/waitlist-form'
 import { getProducts } from '@/lib/catalog'
 import { getContent } from '@/content/products'
 
-export const metadata: Metadata = {
-  title: 'The Story',
-  description:
-    'Common Descent makes clothes from a shared lineage — Madras checks, indigo cloth and the old habit of repair — cut for now and made to be handed on.',
-}
+export const metadata = pageMeta(
+  '/story',
+  'Indian Textiles in Contemporary Menswear',
+  'Why Common Descent pairs Indian textile traditions with sportswear and workwear. Trace Madras checks from the Coromandel coast and see how indigo wears.',
+)
 
 export default async function StoryPage() {
   const products = await getProducts()
@@ -51,13 +52,25 @@ export default async function StoryPage() {
 
   return (
     <div className="pt-24 md:pt-[104px]">
-      {/* Opening */}
+      <JsonLd
+        data={{
+          '@type': 'AboutPage',
+          url: absolute('/story'),
+          name: 'The story of Common Descent',
+          about: organization,
+        }}
+      />
       <section className="mx-auto max-w-[1600px] px-5 pb-16 pt-14 md:px-10 md:pb-24 md:pt-20">
         <div className="grid gap-8 md:grid-cols-12">
-          <p className="eyebrow pt-4 text-taupe md:col-span-3">The Story</p>
+          <p className="eyebrow pt-4 text-taupe md:col-span-3">About Common Descent</p>
           <h1 className="display text-[clamp(3rem,7.5vw,7.5rem)] md:col-span-9">
             Every thread leads back <em className="font-light text-oxblood">somewhere</em>.
           </h1>
+          <p className="mt-4 max-w-xl leading-7 md:col-span-8 md:col-start-4">
+            Common Descent is a contemporary menswear label rooted in Indian textile traditions. We start with familiar
+            streetwear shapes, from the rugby shirt to the denim overshirt, and look at what a check, a patch or a line
+            of stitching can tell us about where they came from.
+          </p>
         </div>
       </section>
 
@@ -90,13 +103,13 @@ export default async function StoryPage() {
             <Reveal delay={120}>
               <div className="mt-12 grid gap-8 text-[15px] leading-relaxed text-ink/75 sm:grid-cols-2">
                 <p>
-                  A check woven on one coast turns up, generations later, on a rugby pitch. A dye named for the land that
-                  grew it becomes the colour of work clothes everywhere. Garments carry their history with them, and pick
-                  up more along the way.
+                  A check woven on one coast turns up, generations later, on a rugby pitch. A dye named for the land
+                  that grew it becomes the colour of work clothes everywhere. Garments carry their history with them,
+                  and pick up more along the way.
                 </p>
                 <p>
-                  Common Descent makes clothes from that shared lineage. We cut them for now, build them to be worn in, and
-                  hope they are mended and handed on — so the line keeps going.
+                  Common Descent makes clothes from that shared lineage. We cut them for now, build them to be worn in,
+                  and hope they are mended and handed on — so the line keeps going.
                 </p>
               </div>
             </Reveal>
@@ -113,7 +126,11 @@ export default async function StoryPage() {
           </div>
           <div className="mt-20 space-y-24 md:mt-28 md:space-y-36">
             {chapters.map((c, i) => (
-              <article key={c.n} className="grid items-center gap-10 md:grid-cols-12">
+              <article
+                key={c.n}
+                id={c.title.toLowerCase()}
+                className="scroll-mt-32 grid items-center gap-10 md:grid-cols-12"
+              >
                 <Reveal className={`md:col-span-6 ${i % 2 ? 'md:order-2 md:col-start-7' : ''}`}>
                   <div className="relative mx-auto aspect-[3/2] max-w-[640px] overflow-hidden bg-moss">
                     <Image
@@ -126,7 +143,10 @@ export default async function StoryPage() {
                     />
                   </div>
                 </Reveal>
-                <Reveal delay={120} className={`md:col-span-5 ${i % 2 ? 'md:order-1 md:col-start-1' : 'md:col-start-8'}`}>
+                <Reveal
+                  delay={120}
+                  className={`md:col-span-5 ${i % 2 ? 'md:order-1 md:col-start-1' : 'md:col-start-8'}`}
+                >
                   <p className="serif text-6xl italic text-gold/80">{c.n}</p>
                   <h3 className="display mt-3 text-5xl">{c.title}</h3>
                   <div className="mt-6 max-w-md space-y-4 leading-relaxed text-ivory/70">
@@ -156,15 +176,37 @@ export default async function StoryPage() {
                 their cloth — from one place to the next.
               </p>
               <p>
-                It is a reminder that clothing travels. On the pieces themselves, only our name appears, and quietly: tonal
-                beneath the rugby&rsquo;s band, warm grey on the overshirt&rsquo;s lower plaid patch. Present if you look
-                for it, never the point.
+                It is a reminder that clothing travels. On the pieces themselves, only our name appears, and quietly:
+                tonal beneath the rugby&rsquo;s band, warm grey on the overshirt&rsquo;s lower plaid patch. Present if
+                you look for it, never the point.
               </p>
             </div>
           </Reveal>
         </div>
       </section>
 
+      <section className="mx-auto max-w-4xl px-6 pb-24">
+        <h2 className="display text-5xl">Inside Common Descent</h2>
+        <h3 className="serif mt-10 text-3xl">What does Common Descent mean?</h3>
+        <p className="mt-3 leading-7">
+          Our name refers to the shared ancestry of clothes. A check woven on the Coromandel coast can turn up in a
+          rugby shirt generations later. Our carriage emblem follows that journey.
+        </p>
+        <h3 className="serif mt-8 text-3xl">What makes a Madras check?</h3>
+        <p className="mt-3 leading-7">
+          Coloured yarns cross on the loom to form the pattern. On our rugby, a fine rust check meets a larger burgundy
+          check at the centre seam. The raw edge shows the individual threads.
+        </p>
+        <h3 className="serif mt-8 text-3xl">How does Chapter One fit?</h3>
+        <p className="mt-3 leading-7">
+          Both pieces have dropped shoulders. The rugby is boxy with a straight hem. The overshirt has a curved hem and
+          room for a layer underneath.{' '}
+          <Link className="link-under" href="/client-care#sizing">
+            Compare finished measurements
+          </Link>
+          .
+        </p>
+      </section>
       {/* Chapter One */}
       <section className="border-t border-ink/10 bg-paper">
         <div className="mx-auto max-w-[1600px] px-5 py-24 md:px-10 md:py-32">
@@ -174,7 +216,7 @@ export default async function StoryPage() {
               <h2 className="display mt-3 text-5xl md:text-6xl">Chapter One</h2>
             </div>
             <Link href="/shop" className="eyebrow link-under self-start sm:self-auto" data-track="story:shop">
-              Shop the chapter
+              Preview the chapter
             </Link>
           </div>
           <div className="mt-12 grid gap-12 md:grid-cols-2">

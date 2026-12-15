@@ -5,8 +5,6 @@ export const INTERNAL_COOKIE = 'cd_internal'
 
 export type ConsentState = 'granted' | 'denied' | 'unset'
 
-const mode = (process.env.NEXT_PUBLIC_CONSENT_MODE ?? 'opt-out') as 'opt-in' | 'opt-out'
-
 const listeners = new Set<() => void>()
 
 export function getConsent(): ConsentState {
@@ -16,18 +14,19 @@ export function getConsent(): ConsentState {
 
 /** Global Privacy Control is honoured as an opt-out. */
 function gpc() {
-  return typeof navigator !== 'undefined' && (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
+  return (
+    typeof navigator !== 'undefined' &&
+    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
+  )
 }
 
 /** Whether analytics + personalization may run right now. */
 export function trackingAllowed(): boolean {
   if (typeof window === 'undefined') return false
+  if (gpc()) return false
   if (readCookie(INTERNAL_COOKIE) === '1') return false
   const c = getConsent()
-  if (c === 'denied') return false
-  if (c === 'granted') return true
-  if (gpc()) return false
-  return mode === 'opt-out'
+  return c === 'granted'
 }
 
 export function setConsent(value: 'granted' | 'denied') {
@@ -49,5 +48,3 @@ export function subscribeConsent(fn: () => void): () => void {
     listeners.delete(fn)
   }
 }
-
-export const consentMode = mode

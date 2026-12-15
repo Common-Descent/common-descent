@@ -6,15 +6,11 @@ insert into public.products
   (slug, style_code, name, colorway, price_cents, status, launch_label, tags, featured, sort_order)
 values
   ('madras-night-rugby', 'CD-R04', 'Madras Night Rugby', 'Midnight Madras',
-   18500, 'live', null,
+   18500, 'waitlist', 'Coming soon',
    array['knit', 'rugby', 'madras', 'navy', 'pattern', 'french-terry', 'top'],
    true, 1),
   ('indigo-repair-overshirt', 'CD-M14', 'Indigo Repair Overshirt', 'Washed Indigo',
-   26500, 'waitlist', 'Chapter One — second release',
+   26500, 'waitlist', 'Coming soon',
    array['woven', 'overshirt', 'denim', 'indigo', 'patchwork', 'repair', 'outerwear'],
    true, 2)
-on conflict (slug) do update set
-  style_code = excluded.style_code,
-  name       = excluded.name,
-  colorway   = excluded.colorway,
-  tags       = excluded.tags;
+on conflict (slug) do nothing;

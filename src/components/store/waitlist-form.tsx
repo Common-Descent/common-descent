@@ -1,8 +1,9 @@
 'use client'
 
-import { useId, useState, useSyncExternalStore } from 'react'
-import { getVisitorId, track } from '@/lib/analytics/tracker'
-import { recordSignal, useProfile } from '@/lib/personalization/client'
+import Link from '@/components/store/store-link'
+import { useId, useState } from 'react'
+import { track } from '@/lib/analytics/tracker'
+import { recordSignal } from '@/lib/personalization/client'
 
 type Props = {
   product?: { slug: string; name: string; tags: string[] } | null
@@ -16,16 +17,6 @@ type Props = {
   onJoined?: () => void
 }
 
-const EMAIL_KEY = 'cd_email'
-const noSubscribe = () => () => {}
-function readSavedEmail() {
-  try {
-    return localStorage.getItem(EMAIL_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
-
 export function WaitlistForm({
   product,
   size,
@@ -37,18 +28,15 @@ export function WaitlistForm({
   onJoined,
 }: Props) {
   const id = useId()
-  const profile = useProfile()
-  // Prefill the email the visitor used before, without an effect.
-  const saved = useSyncExternalStore(noSubscribe, readSavedEmail, () => '')
-  const [typed, setEmail] = useState<string | null>(null)
-  const email = typed ?? saved
+  const [receiptFailed, setReceiptFailed] = useState(false)
+  const [email, setEmail] = useState('')
   const [interest, setInterest] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [error, setError] = useState('')
-  const already = product ? profile.w.includes(product.slug) : false
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    if (state === 'sending') return
     setState('sending')
     setError('')
     const slug = product?.slug ?? (interest || null)
@@ -56,19 +44,18 @@ export function WaitlistForm({
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, product: slug, size: size ?? null, source, visitor_id: getVisitorId() }),
+        body: JSON.stringify({ email, product: slug, size: size ?? null, source }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.ok) throw new Error(data.error ?? 'Something went wrong. Please try again.')
-      try {
-        localStorage.setItem(EMAIL_KEY, email)
-      } catch {}
+
       track(slug ? 'waitlist_join' : 'newsletter_join', {
         product: slug ?? undefined,
         label: source,
-        props: { source, ...(size ? { size } : {}), created: Boolean(data.created) },
+        props: { source, ...(size ? { size } : {}) },
       })
       recordSignal({ kind: 'waitlist', slug, tags: product?.tags ?? [] })
+      setReceiptFailed(Boolean(data.receiptFailed))
       setState('done')
       onJoined?.()
     } catch (err) {
@@ -79,21 +66,25 @@ export function WaitlistForm({
 
   const dark = tone === 'dark'
 
-  if (state === 'done' || (already && state === 'idle' && product)) {
+  if (state === 'done') {
     return (
       <div className={`border px-5 py-4 ${dark ? 'border-ivory/25 text-ivory' : 'border-ink/15'}`} role="status">
         <p className="serif text-xl italic">You’re on the list.</p>
         <p className={`mt-1 text-sm ${dark ? 'text-ivory/70' : 'text-taupe'}`}>
-          {product
-            ? `We’ll write once, before the ${product.name} is released${size ? ` — noted size ${size}` : ''}.`
-            : 'We’ll write when there is something worth sharing. Never more.'}
+          {receiptFailed
+            ? 'Your signup is saved, but we couldn’t send the confirmation email.'
+            : source === 'checkout'
+              ? 'We’ll write when checkout opens.'
+              : product || interest
+                ? 'We’ll write when this piece is available.'
+                : 'We’ll write before each new release.'}
         </p>
       </div>
     )
   }
 
   return (
-    <form onSubmit={submit} className="w-full" noValidate>
+    <form onSubmit={submit} className="w-full">
       <div className={`flex flex-col gap-2 ${interests ? '' : 'sm:flex-row'}`}>
         {interests && (
           <>
@@ -122,17 +113,19 @@ export function WaitlistForm({
           <input
             id={`${id}-email`}
             type="email"
+            inputMode="email"
+            autoCapitalize="none"
             required
             autoComplete="email"
-            inputMode="email"
+            enterKeyHint="send"
             placeholder={placeholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={`field ${dark ? 'field-dark' : ''}`}
+            className={`field min-w-0 !text-base ${dark ? 'field-dark' : ''}`}
           />
           <button
             type="submit"
-            disabled={state === 'sending' || !email}
+            disabled={state === 'sending'}
             className={`btn shrink-0 ${dark ? 'btn-ivory' : 'btn-ink'}`}
             data-track={`waitlist:${source}`}
             data-track-product={product?.slug}
@@ -141,9 +134,21 @@ export function WaitlistForm({
           </button>
         </div>
       </div>
-      <p className={`mt-3 text-xs ${state === 'error' ? (dark ? 'text-[#f0b9a8]' : 'text-oxblood') : dark ? 'text-ivory/55' : 'text-taupe'}`} aria-live="polite">
-        {state === 'error' ? error : 'One email before release. Unsubscribe anytime.'}
+      <p
+        className={`mt-3 text-xs ${state === 'error' ? (dark ? 'text-[#f0b9a8]' : 'text-oxblood') : dark ? 'text-ivory/80' : 'text-taupe'}`}
+        aria-live="polite"
+      >
+        {state === 'error'
+          ? error
+          : source === 'checkout'
+            ? 'One opening notice. Unsubscribe anytime.'
+            : product || interest
+              ? 'Email me when this piece drops. Unsubscribe anytime.'
+              : 'Email me about each release. Unsubscribe anytime.'}
       </p>
+      <Link href="/privacy" className="text-xs link-under">
+        Privacy policy
+      </Link>
     </form>
   )
 }

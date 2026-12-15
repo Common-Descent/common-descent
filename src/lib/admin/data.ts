@@ -238,7 +238,8 @@ export async function listVisitors(
 
 export async function listWaitlist(s: SupabaseClient, product?: string | null): Promise<Result<WaitlistRow[]>> {
   let query = s.from('waitlist').select('*').order('created_at', { ascending: false }).limit(5000)
-  if (product === 'newsletter') query = query.is('product_slug', null)
+  if (product === 'newsletter') query = query.is('product_slug', null).eq('opening_only',false)
+  else if(product==='opening') query=query.eq('opening_only',true)
   else if (product) query = query.eq('product_slug', product)
   const { data, error } = await query
   if (error) return fail(error.message)
@@ -252,6 +253,11 @@ export async function listOrders(s: SupabaseClient): Promise<Result<OrderRow[]>>
 }
 
 export type ProductRow = {
+  editorial:import('@/lib/editorial').Editorial|null
+  style_code:string
+  colorway:string
+  sizes:string[]
+  tags:string[]
   slug: string
   name: string
   status: ProductStats['status']
@@ -268,7 +274,7 @@ export type ProductRow = {
 export async function listProductRows(s: SupabaseClient): Promise<Result<ProductRow[]>> {
   const { data, error } = await s
     .from('products')
-    .select('slug,name,status,price_cents,currency,launch_label,featured,sort_order,inventory,stripe_price_id,updated_at')
+    .select('slug,name,status,style_code,colorway,sizes,tags,editorial,price_cents,currency,launch_label,featured,sort_order,inventory,stripe_price_id,updated_at')
     .order('sort_order')
   if (error) return fail(error.message)
   return { data: (data ?? []) as ProductRow[], error: null }

@@ -11,8 +11,7 @@ export const env = {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
   analyticsTimezone: process.env.ANALYTICS_TIMEZONE ?? 'UTC',
   /** Public client-care address, shown on /client-care and /privacy when set. */
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
-  consentMode: (process.env.NEXT_PUBLIC_CONSENT_MODE ?? 'opt-out') as 'opt-in' | 'opt-out',
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'cmndescent@gmail.com',
 }
 
 /** Server-only secrets. Never import into client components. */

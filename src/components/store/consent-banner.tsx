@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/store/store-link'
 import { useEffect, useState } from 'react'
 import { track } from '@/lib/analytics/tracker'
-import { consentMode, getConsent, setConsent } from '@/lib/consent'
+import { getConsent, setConsent } from '@/lib/consent'
 import { OPEN_CONSENT_EVENT } from './cookie-settings-link'
 
 export function ConsentBanner() {
@@ -31,21 +31,19 @@ export function ConsentBanner() {
     <div
       role="region"
       aria-label="Cookie preferences"
-      className="fixed bottom-4 left-4 right-4 z-40 max-w-sm animate-rise border border-ink/10 bg-paper p-5 shadow-[0_20px_60px_-20px_rgb(22_32_22/0.35)] sm:left-auto"
+      className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border border-black/15 bg-paper px-5 py-2 lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:w-max lg:-translate-x-1/2 text-ink"
     >
-      <p className="eyebrow">Your preferences</p>
-      <p className="mt-3 text-sm leading-relaxed text-ink/80">
-        We use first-party cookies to keep your bag, remember your size and tailor what you see here. No third-party
-        advertising. {consentMode === 'opt-in' ? 'Nothing is measured until you agree.' : ''}{' '}
+      <p className="text-xs leading-relaxed">
+        Allow cookies for analytics and personalised recommendations?{' '}
         <Link href="/privacy" className="link-under">
           Privacy
         </Link>
       </p>
-      <div className="mt-4 flex gap-2">
-        <button className="btn btn-ink h-10 flex-1 px-4" onClick={() => choose('granted')} data-track-ignore>
+      <div className="flex gap-6">
+        <button className="eyebrow link-under h-9 cursor-pointer" onClick={() => choose('granted')} data-track-ignore>
           Accept
         </button>
-        <button className="btn btn-outline h-10 flex-1 px-4" onClick={() => choose('denied')} data-track-ignore>
+        <button className="eyebrow link-under h-9 cursor-pointer" onClick={() => choose('denied')} data-track-ignore>
           <span>Decline</span>
         </button>
       </div>

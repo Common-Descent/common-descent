@@ -12,8 +12,8 @@ export function conciergeNote(c: NonNullable<Concierge>): ConciergeNote {
         image,
         eyebrow: 'From your list',
         title: `The ${product.name} is here`,
-        body: 'You asked to hear first. It is available now.',
-        cta: 'Shop now',
+        body: 'Choose a size and save it in your bag before orders open.',
+        cta: 'View piece',
       }
     case 'bag':
       return {
@@ -49,7 +49,7 @@ export function conciergeNote(c: NonNullable<Concierge>): ConciergeNote {
 }
 
 export function rankNote(reason: Ranked['reason']): string | undefined {
-  if (reason === 'waitlisted') return 'Now available'
+  if (reason === 'waitlisted') return 'From your list'
   if (reason === 'affinity') return 'Picked for you'
   return undefined
 }

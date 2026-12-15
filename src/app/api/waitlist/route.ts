@@ -1,15 +1,17 @@
-import { cookies } from 'next/headers'
+import { getProduct } from '@/lib/catalog'
+import { SIZES } from '@/content/products'
+import { sendListReceipt } from '@/lib/list-email'
+
 import { z } from 'zod'
 import { clientIp } from '@/lib/analytics/ua'
 import { rateLimit } from '@/lib/rate-limit'
 import { serviceClient } from '@/lib/supabase/clients'
 
 const Body = z.object({
-  email: z.email().max(254),
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   product: z.string().max(120).nullish(),
-  size: z.string().max(8).nullish(),
+  size: z.enum(SIZES).nullish(),
   source: z.string().max(40).nullish(),
-  visitor_id: z.uuid().nullish(),
 })
 
 export async function POST(request: Request) {
@@ -22,15 +24,12 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 })
   }
   const { email, product, size, source } = parsed.data
-  const cookieVisitor = (await cookies()).get('cd_vid')?.value
-  const visitor = z.uuid().safeParse(parsed.data.visitor_id ?? cookieVisitor)
-
+  const piece = product ? await getProduct(product) : null
+  if (product != null && !piece) return Response.json({ ok: false, error: 'Unknown piece.' }, { status: 400 })
+  if ((size && !piece?.sizes.includes(size)) || source === 'checkout')
+    return Response.json({ ok: false, error: 'Invalid signup preference.' }, { status: 400 })
   const client = serviceClient()
   if (!client) {
-    if (process.env.NODE_ENV !== 'production') {
-      console.info('[waitlist] Supabase not configured — would store:', { email, product, size, source })
-      return Response.json({ ok: true, created: true, demo: true })
-    }
     return Response.json({ ok: false, error: 'The list is not open yet. Please try again soon.' }, { status: 503 })
   }
 
@@ -38,7 +37,7 @@ export async function POST(request: Request) {
     p_email: email,
     p_product: product ?? null,
     p_size: size ?? null,
-    p_visitor: visitor.success ? visitor.data : null,
+    p_visitor: null,
     p_source: source ?? null,
   })
 
@@ -50,5 +49,19 @@ export async function POST(request: Request) {
       { status: unknown ? 400 : 500 },
     )
   }
-  return Response.json({ ok: true, created: Boolean(data?.created) })
+  if ((process.env.RESEND_API_KEY || process.env.RESEND_FROM) && !data?.confirmed) {
+    try {
+      const id = z.uuid().parse(data?.id)
+      await sendListReceipt(id, email, piece?.name)
+      const receipt = await client
+        .from('waitlist')
+        .update({ confirmation_sent_at: new Date().toISOString() })
+        .eq('id', id)
+      if (receipt.error) throw new Error('Could not record receipt delivery')
+    } catch (error) {
+      console.error('[waitlist] Confirmation failed', error instanceof Error ? error.message : 'Unknown error')
+      return Response.json({ ok: true, receiptFailed: true })
+    }
+  }
+  return Response.json({ ok: true })
 }

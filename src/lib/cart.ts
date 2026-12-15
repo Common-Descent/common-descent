@@ -40,6 +40,17 @@ export const cart = {
     else list.push({ slug, size, qty })
     commit(list.map((i) => ({ ...i })))
   },
+  changeSize(slug: string, from: string, to: string, max: number) {
+    const list = load()
+    const line = list.find((i) => i.slug === slug && i.size === from)
+    const target = list.find((i) => i.slug === slug && i.size === to)
+    if (!line || from === to || line.qty + (target?.qty ?? 0) > Math.min(MAX_QTY, max)) return
+    commit(
+      list
+        .filter((i) => i !== target)
+        .map((i) => (i === line ? { ...i, size: to, qty: i.qty + (target?.qty ?? 0) } : i)),
+    )
+  },
   setQty(slug: string, size: string, qty: number) {
     commit(
       load()

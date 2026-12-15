@@ -1,3 +1,4 @@
+import { ProductEditor } from '@/components/admin/product-editor'
 import type { Metadata } from 'next'
 import { ProductStatsCard } from '@/components/admin/product-stats-card'
 import { ErrorNote, PageHeader, RangePicker } from '@/components/admin/ui'
@@ -28,19 +29,57 @@ export default async function ProductsPage({ searchParams }: PageProps<'/admin/p
   const header = (
     <PageHeader
       title="Products"
-      description="How each piece is viewed, and how long people stay. Change price, status and featuring here — the storefront updates immediately."
+      description="Manage previews, size counts and photography. Saving a public piece updates the collection."
     >
       <RangePicker value={range.key} path="/admin/products" />
     </PageHeader>
   )
-  if (stats.error !== null) return (<>{header}<ErrorNote message={stats.error} /></>)
+  if (stats.error !== null)
+    return (
+      <>
+        {header}
+        <ErrorNote message={stats.error} />
+      </>
+    )
 
+  const history = await supabase
+    .from('inventory_history')
+    .select('slug,previous,current_stock,changed_at,actor')
+    .order('changed_at', { ascending: false })
+    .limit(30)
+  const counts = (v: Record<string, number>) =>
+    Object.entries(v)
+      .map(([s, n]) => s + ' × ' + n)
+      .join(' · ') || 'Uncounted'
   const editable = new Map((rows.data ?? []).map((r) => [r.slug, r]))
 
   return (
     <>
       {header}
-      {stats.data.length === 0 && <ErrorNote message="No products in the database yet. Run supabase/seed.sql." />}
+      <details className="admin-card mb-4 p-5">
+        <summary className="cursor-pointer font-medium">+ Add a piece</summary>
+        <div className="mt-5 max-w-lg">
+          <ProductEditor />
+        </div>
+      </details>
+      <details className="admin-card mb-5 p-5">
+        <summary className="cursor-pointer">Recent stock changes</summary>
+        {history.error ? (
+          <ErrorNote message={history.error.message} />
+        ) : history.data.length ? (
+          history.data.map((h) => (
+            <div key={h.changed_at + h.slug} className="mt-4 border-t border-ink/15 pt-3 text-sm">
+              <b>{h.slug}</b> · {new Date(h.changed_at).toISOString().slice(0, 16).replace('T', ' ')} UTC · {h.actor}
+              <p>
+                {counts(h.previous)} → {counts(h.current_stock)}
+              </p>
+            </div>
+          ))
+        ) : (
+          <p>No adjustments yet.</p>
+        )}
+      </details>
+      {rows.error && <ErrorNote message={rows.error} />}
       <div className="space-y-4">
         {stats.data.map((p) => (
           <ProductStatsCard

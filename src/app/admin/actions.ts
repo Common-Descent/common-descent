@@ -1,6 +1,8 @@
 'use server'
 
-import { refresh, updateTag } from 'next/cache'
+import { SIZES, getContent } from '@/content/products'
+import { editorialSchema } from '@/lib/editorial'
+import { revalidatePath, refresh, updateTag } from 'next/cache'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
@@ -38,7 +40,9 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   const supabase = await sessionClient()
   if (!supabase) return { error: 'Supabase is not configured yet. Add the keys to your environment first.' }
 
-  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  const email = String(formData.get('email') ?? '')
+    .trim()
+    .toLowerCase()
   const password = String(formData.get('password') ?? '')
   if (!email || !password) return { error: 'Enter your email and password.' }
 
@@ -74,46 +78,83 @@ export async function setExcludeSelf(formData: FormData) {
 }
 
 const ProductUpdate = z.object({
-  slug: z.string().min(1).max(80),
-  status: z.enum(['live', 'waitlist', 'sold_out', 'archived']),
-  price: z
+  slug: z
     .string()
-    .trim()
-    .regex(/^\d{1,6}(\.\d{1,2})?$/, 'Enter a price like 185 or 185.00'),
-  launch_label: z.string().trim().max(80),
-  featured: z.boolean(),
+    .min(1)
+    .max(80)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .refine((v) => !['opening', 'newsletter', 'constructor'].includes(v)),
+  revision: z.union([z.literal(''), z.iso.datetime({ offset: true })]),
+  name: z.string().trim().min(1).max(110),
+  style_code: z.string().trim().min(1).max(45),
+  colorway: z.string().trim().min(1).max(100),
+  status: z.enum(['waitlist', 'archived']),
+  price: z.string().regex(/^\d{1,6}(\.\d{1,2})?$/),
   sort_order: z.coerce.number().int().min(0).max(999),
+  sizes: z.array(z.enum(SIZES)).min(1, 'Choose at least one size.'),
+  inventory: z.partialRecord(
+    z.enum(SIZES),
+    z
+      .string()
+      .regex(/^\d{1,7}$/)
+      .transform(Number),
+  ),
+  editorial: editorialSchema,
 })
-
-export async function updateProduct(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function updateProduct(_prev: FormState, form: FormData): Promise<FormState> {
   const { supabase } = await requireAdmin()
+  const fields = Object.fromEntries(form)
+  let images
+  try {
+    images = JSON.parse(String(fields.images))
+  } catch {
+    return { error: 'Invalid gallery.' }
+  }
   const parsed = ProductUpdate.safeParse({
-    slug: formData.get('slug'),
-    status: formData.get('status'),
-    price: formData.get('price'),
-    launch_label: formData.get('launch_label') ?? '',
-    featured: formData.get('featured') === 'on',
-    sort_order: formData.get('sort_order') ?? 0,
+    ...fields,
+    editorial: { ...fields, images },
+    sizes: form.getAll('sizes'),
+    inventory: Object.fromEntries(SIZES.filter((s) => fields[s]).map((s) => [s, fields[s]])),
   })
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the fields and try again.' }
-
-  const p = parsed.data
-  const { data, error } = await supabase
-    .from('products')
-    .update({
-      status: p.status,
-      price_cents: Math.round(Number(p.price) * 100),
-      launch_label: p.launch_label || null,
-      featured: p.featured,
-      sort_order: p.sort_order,
-    })
-    .eq('slug', p.slug)
-    .select('slug')
-  if (error) return { error: error.message }
-  if (!data?.length) return { error: 'Product not found in the database. Run supabase/seed.sql first.' }
-
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    return { error: issue.path.join(' · ') + ' — ' + issue.message }
+  }
+  const { revision, price, ...p } = parsed.data
+  if (Object.keys(p.inventory).some((s) => !p.sizes.includes(s as (typeof SIZES)[number])))
+    return { error: 'Clear the count for each disabled size.' }
+  if (!getContent(p.slug) && p.status === 'waitlist' && !p.editorial.images.length)
+    return { error: 'Upload a photo before publishing.' }
+  if (p.editorial.images.length) {
+    const ids = p.editorial.images.map((i) => i.src.slice(7))
+    const { data, error } = await supabase.from('product_media').select('id,width,height').in('id', ids)
+    if (error) return { error: error.message }
+    if (
+      data.length !== ids.length ||
+      p.editorial.images.some(
+        (i, n) => !data.some((d) => d.id === ids[n] && i.width === d.width && i.height === d.height),
+      )
+    )
+      return { error: 'Check for duplicate or missing images.' }
+  }
+  const values = {
+    ...p,
+    price_cents: Math.round(Number(price) * 100),
+    featured: fields.featured === 'on',
+    launch_label: 'Coming soon',
+  }
+  const products = supabase.from('products')
+  const query = revision
+    ? products.update(values).eq('slug', p.slug).eq('updated_at', revision)
+    : products.insert(values)
+  const { data, error } = await query.select('slug')
+  if (error) return { error: error.code === '23505' ? 'That URL or style code is already taken.' : error.message }
+  if (!data.length) return { error: 'Another edit was saved. Reload before changing stock.' }
   updateTag('products')
-  return { ok: true, message: 'Saved. The storefront is updated.' }
+  revalidatePath('/sitemap.xml')
+  revalidatePath('/llms.txt')
+  revalidatePath('/admin/products')
+  return { ok: true, message: p.name + ' saved.' }
 }
 
 export async function deleteWaitlistEntry(formData: FormData) {
