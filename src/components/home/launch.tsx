@@ -75,8 +75,7 @@ function Signup({ onJoined }: { onJoined: () => void }) {
     )
   return (
     <form onSubmit={join}>
-      <h2>Be part of our community</h2>
-      <p id="invite">Sign up for our first drop. Limited spots.</p>
+      <h2 id="invite">Limited spots for our first drop.</h2>
       <div className={styles.field}>
         <input
           aria-label="Email address"
@@ -90,7 +89,7 @@ function Signup({ onJoined }: { onJoined: () => void }) {
           maxLength={254}
         />
         <button disabled={state === 'busy'}>
-          {state === 'busy' ? 'Joining…' : 'Notify me'}{' '}
+          {state === 'busy' ? 'Joining…' : 'Join the list'}{' '}
           <svg
             width="22"
             height="14"
