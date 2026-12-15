@@ -20,7 +20,7 @@ Desktop captures, 15 December 2026, 1920 pixels wide. These are observations of 
 | --- | --- |
 | Frame | Warm ivory #fcf8ef, 4vw side margins, forest green #0c3027 ink. The mark sits in a 76px header, 96px from 768px up. |
 | Campaign | A 4∶5 portrait below 640px, then 3∶2 and 2.1∶1 at 1024px. Manual arrows, keyboard and swipe. No timed advance. The opening frame links to drop alerts. Each available look links to its product. |
-| Type | Newsreader for headlines and italic textile names. Hanken Grotesk for navigation, descriptions, release labels and actions. |
+| Type | Helvetica Neue, Helvetica or Arial for headlines and controls. Times New Roman or Times for the essay. Use sentence case and natural spacing. |
 | Collection | Up to 1440px wide. Single column below 640px. Front and back views retain the catalogue framing. View fabric reveals the seventh gallery image. |
 | Cloth stories | Amber #925116 and a framed swatch for Madras. A wide indigo field with a dark wash behind white type on larger screens. Text moves below the image on phones. |
 | Closing | The amber carriage, one interest form and a coastal engraving on ivory. The forest green footer uses a small gold #dba857 lockup and policy links. |
@@ -28,3 +28,7 @@ Desktop captures, 15 December 2026, 1920 pixels wide. These are observations of 
 ## Image provenance
 
 The [campaign](public/editorial/chapter-one.webp), [mobile composition](public/editorial/chapter-one-mobile.webp), [rugby](public/editorial/madras.webp) and [overshirt](public/editorial/indigo.webp) are generated interpretations of the supplied product images. The [loom](public/editorial/loom.webp), [cloth courtyard](public/editorial/blue.webp) and [coastal engraving](public/editorial/coast.webp) are imagined settings. They do not document a supplier, a manufacturing process or a location shoot. Check fit, colour and patch placement against approved samples before publication. Keep the catalogue images as the source for purchase decisions.
+
+## The Story · The Memory of Cloth
+
+The cover uses a generated monsoon portrait and a tighter portrait crop for phones. The cuff still life is also generated. These are campaign illustrations, separate from the product specifications. The article pairs the loom and cuff as opposing plates around a full-width indigo spread. Preserve the woven, dyed and mended fragment links when editing the essay. Keep the ivory header, leave the image clear of text and set the title beneath it at 36px or smaller. The composition borrows the margins of [Zara](https://mobbin.com/screens/50c1c674-21c3-4bf5-938a-7d759bc4b3fb?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) and the image-first hierarchy of [Selfridges](https://mobbin.com/screens/b5459f30-58e9-48da-8add-91a1bc80e6b3?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp).

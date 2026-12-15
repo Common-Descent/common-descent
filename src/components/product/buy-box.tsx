@@ -26,7 +26,7 @@ export function BuyBox({ product }: { product: Product }) {
           photo={product.customGallery ? product.images[0].src : undefined}
         />
       </div>
-      <h1 className="display mt-5 text-[clamp(2rem,3vw,3.35rem)]">{product.name}</h1>
+      <h1 className="display mt-5 text-[clamp(1.5rem,2vw,2rem)]">{product.name}</h1>
       <div className="flex items-center gap-3 mt-2 text-sm">
         {product.palette.length > 0 && (
           <span className="flex -space-x-1" aria-hidden>

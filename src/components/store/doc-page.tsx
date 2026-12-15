@@ -20,7 +20,7 @@ export function DocPage({
     <div className="pt-24 md:pt-[104px]">
       <header className="mx-auto max-w-[1600px] px-5 pb-14 pt-14 md:px-10 md:pb-20 md:pt-20">
         <p className="eyebrow text-taupe">{eyebrow}</p>
-        <h1 className="display mt-4 max-w-4xl text-[clamp(3rem,7vw,6.5rem)]">{title}</h1>
+        <h1 className="display mt-4 max-w-4xl text-[clamp(2rem,3.2vw,3rem)]">{title}</h1>
         {intro && <div className="mt-6 max-w-2xl text-[15px] leading-relaxed text-ink/70">{intro}</div>}
         {updated && <p className="eyebrow mt-6 !text-[10px] text-taupe">Last updated {updated}</p>}
       </header>
@@ -42,7 +42,7 @@ export function DocPage({
         <div className="min-w-0 space-y-20 md:col-span-8 md:col-start-5">
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="scroll-mt-32">
-              <h2 className="display text-4xl md:text-5xl">{s.title}</h2>
+              <h2 className="display text-2xl md:text-3xl">{s.title}</h2>
               <div className="doc-body mt-6 max-w-[68ch] space-y-4 text-[15px] leading-relaxed text-ink/75">{s.body}</div>
             </section>
           ))}

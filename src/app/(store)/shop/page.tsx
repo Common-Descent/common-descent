@@ -57,7 +57,7 @@ export default async function ShopPage() {
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-7">
             <p className="eyebrow text-taupe">Men’s streetwear · {products.length} pieces</p>
-            <h1 className="display mt-4 text-[clamp(3.5rem,9vw,8.5rem)]">Chapter One</h1>
+            <h1 className="display mt-4 text-[clamp(2rem,3vw,3rem)]">Chapter One</h1>
           </div>
           <p className="self-end text-[15px] leading-relaxed text-ink/70 md:col-span-4 md:col-start-9">
             Our first collection brings Madras checks and indigo patchwork to familiar cuts. Choose a piece and we’ll
@@ -77,7 +77,7 @@ export default async function ShopPage() {
           </div>
           <div className="md:col-span-5">
             <p className="eyebrow text-gold">The drop list</p>
-            <p className="display mt-3 text-4xl md:text-5xl">Coming soon.</p>
+            <p className="display mt-3 text-2xl md:text-3xl">Coming soon.</p>
             <p className="mt-3 max-w-md text-sm text-ivory/65">
               Get the release date for Chapter One and future collections.
             </p>

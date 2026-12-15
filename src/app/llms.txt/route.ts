@@ -12,7 +12,7 @@ export async function GET() {
 ## The label
 
 - [Common Descent](${absolute('/')}): Campaign and current collection.
-- [Our story](${absolute('/story')}): The name, the Coromandel coast, weaving, dyeing and repair.
+- [The Memory of Cloth](${absolute('/story')}): The origins of Common Descent, Madras weaving on the Coromandel coast, indigo and repair.
 
 ## Menswear
 

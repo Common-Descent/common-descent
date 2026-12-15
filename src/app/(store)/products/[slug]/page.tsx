@@ -137,7 +137,7 @@ function Pairs({ products, personalized }: { products: Product[]; personalized?:
       <div className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-28">
         <div className="flex items-end justify-between border-b border-ink/15 pb-6">
           <div>
-            <h2 className="display mt-3 text-4xl md:text-5xl">More from Chapter One</h2>
+            <h2 className="display mt-3 text-2xl md:text-3xl">More from Chapter One</h2>
           </div>
           <Link
             href="/shop"
@@ -159,7 +159,7 @@ function Pairs({ products, personalized }: { products: Product[]; personalized?:
                 className="object-cover transition-transform duration-1000 group-hover:scale-105"
               />
               <span className="absolute inset-0 bg-linear-to-t from-black/65 to-transparent flex flex-col justify-end text-paper p-8">
-                <span className="display text-4xl md:text-5xl">The story of the cloth</span>
+                <span className="display text-2xl md:text-3xl">The story of the cloth</span>
                 <span className="link-under mt-4 text-sm">Read the story →</span>
               </span>
             </Link>
@@ -181,7 +181,7 @@ function Story({ product }: { product: Product }) {
       </Reveal>
       <Reveal className="cloth-notes">
         <p className="eyebrow text-[#86501c]">Design notes</p>
-        <h2 className="display mt-6 mb-5 text-[clamp(1.85rem,2.6vw,3rem)]">
+        <h2 className="display mt-6 mb-5 text-[clamp(1.4rem,2vw,2rem)]">
           {product.tagline === product.summary ? product.name : product.tagline}
         </h2>
         {product.story.map((s, i) => (

@@ -52,17 +52,11 @@ export function Campaign({ slides }: { slides: Slide[] }) {
         ))}
         <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/0 to-transparent" />
         <div className="absolute bottom-7 left-5 md:bottom-[7%] md:left-[4%]" aria-live="polite">
-          <p className="mb-3 text-[10px] font-medium tracking-[.22em] uppercase md:text-[11px]">
+          <p className="mb-2 text-xs md:text-sm">
             {index === 0 ? 'Tamil Nadu, India · Coming soon' : 'Chapter One · Coming soon'}
           </p>
-          <h1
-            className={`font-serif leading-none tracking-[-.045em] ${index === 0 ? 'text-[clamp(2.75rem,5.5vw,7rem)]' : 'text-[clamp(1.6rem,4.6vw,6rem)]'}`}
-          >
-            {current.title}
-          </h1>
-          <span className="mt-5 inline-block border-b border-gold pb-1 text-[11px] font-medium tracking-[.12em] uppercase">
-            {current.action}
-          </span>
+          <h1 className="display text-[clamp(1.55rem,3.2vw,3rem)]">{current.title}</h1>
+          <span className="mt-4 inline-block border-b pb-1 text-[13px]">{current.action}</span>
         </div>
       </Link>
       {slides.length > 1 && (

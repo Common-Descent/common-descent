@@ -52,9 +52,7 @@ export default async function HomePage() {
       </Suspense>
       <div className="mx-auto mb-20 max-w-4xl text-center md:mb-32">
         <p className="eyebrow">Common Descent</p>
-        <p className="mt-6 font-serif text-4xl leading-[1.1] tracking-tight md:text-6xl">
-          Contemporary menswear rooted in <em>Indian textile traditions.</em>
-        </p>
+        <p className="mt-6 display text-2xl md:text-4xl">Contemporary menswear rooted in Indian textile traditions.</p>
         <p className="mx-auto mt-6 max-w-lg leading-7">
           We bring the checks, colours and repair stitches of Indian cloth to the everyday shapes of sportswear and
           workwear.
@@ -130,9 +128,7 @@ function TextileStory() {
       </div>
       <div className="max-w-md">
         <p className="eyebrow">01 &nbsp; / &nbsp; Coromandel Coast</p>
-        <h2 className="mt-5 font-serif text-6xl leading-none tracking-[-.045em] text-[#925116] lg:text-[7vw]">
-          Madras <em>checks</em>
-        </h2>
+        <h2 className="mt-5 display text-3xl lg:text-4xl">Madras checks</h2>
         <p className="mt-6 text-[15px] leading-7 text-neutral-700">
           Madras takes its name from the coastal city now known as Chennai. The colour goes into the yarn before it
           reaches the loom. Where the threads cross, a check appears.
@@ -163,9 +159,7 @@ function IndigoStory() {
       <div className="absolute inset-0 -z-10 hidden bg-linear-to-r from-[#011026]/65 via-[#011026]/30 to-transparent md:block" />
       <div className="mt-8 md:ml-[7%] md:mt-0 md:flex md:w-[39%] md:max-w-lg md:flex-col md:items-start md:justify-center md:text-white">
         <p className="eyebrow">02 &nbsp; / &nbsp; Cloth and repair</p>
-        <h2 className="mt-5 font-serif text-6xl leading-none tracking-[-.045em] md:text-[7vw]">
-          <em>Indigo</em>
-        </h2>
+        <h2 className="mt-5 display text-3xl lg:text-4xl">Indigo</h2>
         <p className="mt-5 max-w-sm text-[15px] leading-7">
           Look at the pale creases inside the elbow of a worn denim shirt. Our overshirt borrows from the way we mend a
           favourite shirt, with five fabrics laid over indigo denim and small clusters of blue stitches at the joins.
@@ -183,7 +177,7 @@ function ListSignup({ interests }: { interests: { slug: string; name: string }[]
     <section id="list" className="relative -mx-[4vw] scroll-mt-28 lg:min-h-[35vw] text-center text-[#103b30]">
       <div className="relative z-10 mx-auto max-w-md px-5 lg:pb-[8vw] [&_.btn]:bg-[#103b30] [&_select]:appearance-auto">
         <Emblem decorative className="mx-auto w-24 text-[#995716]" />
-        <h2 className="mt-6 font-serif text-5xl tracking-tight">The drop list</h2>
+        <h2 className="mt-6 display text-3xl">The drop list</h2>
         <p className="mt-3 mb-7 text-sm text-neutral-600">Chapter One is coming soon. Get the release date by email.</p>
         <WaitlistForm source="home" interests={interests} cta="Notify me" />
       </div>

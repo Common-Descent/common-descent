@@ -10,7 +10,7 @@ export function Collection({ items, personalized = false }: { items: CollectionI
   return (
     <section id="chapter-one" className="mx-auto max-w-[1440px] scroll-mt-24 pt-8 pb-24 md:pt-12 md:pb-36">
       <div className="mb-7 flex items-center justify-between">
-        <h2 className="font-serif text-3xl tracking-tight md:text-[40px]">The Collection</h2>
+        <h2 className="display text-2xl md:text-[30px]">The Collection</h2>
         <Link href="/shop" className="eyebrow link-under">
           View all
         </Link>
