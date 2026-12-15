@@ -21,7 +21,7 @@ export const metadata = launchOnly
       '/',
       'Chapter One · New York',
       'Indian heritage, seen from New York. Join Common Descent for the first word on Chapter One and future drops.',
-      'east-river',
+      'rooftops',
     )
   : pageMeta(
       '/',

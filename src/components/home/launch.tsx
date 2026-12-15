@@ -223,43 +223,36 @@ function ShareLaunch() {
 
 export function Launch() {
   const [city, setCity] = useState<City>('New York')
-  const [loomReady, setLoomReady] = useState(false)
+  const [coastReady, setCoastReady] = useState(false)
   const chennai = city === 'Chennai'
   return (
     <main className={styles.scene}>
       <picture className={styles.backdrop}>
-        <source
-          media="(max-aspect-ratio: 4/5)"
-          srcSet="/launch/portrait.webp 1080w, /launch/portrait-lg.webp 1620w"
-          sizes="max(100vw, 56.25svh)"
-        />
+        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/manhattan-mobile.webp" />
         {/* Art-directed exports are already compressed for each viewport. */}
         <img
-          aria-hidden={chennai && loomReady}
+          aria-hidden={chennai && coastReady}
           fetchPriority="high"
-          src="/launch/river.webp"
-          srcSet="/launch/river.webp 1920w, /launch/river-4k.webp 3840w"
+          src="/launch/manhattan.webp"
+          srcSet="/launch/manhattan.webp 1920w, /launch/manhattan-4k.webp 3840w"
           sizes="max(100vw, 178svh)"
-          alt="At sunset, a Madras scarf catches the wind across the East River from Manhattan."
+          alt="Late light on a wooden water tower and the Midtown Manhattan skyline."
         />
       </picture>
-      <picture
-        className={`${styles.backdrop} ${styles.loom}`}
-        data-visible={chennai && loomReady}
-      >
-        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/warp.webp" />
+      <picture className={`${styles.backdrop} ${styles.coast}`} data-visible={chennai && coastReady}>
+        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/marina-mobile.webp" />
         <img
-          aria-hidden={!chennai || !loomReady}
+          aria-hidden={!chennai || !coastReady}
           fetchPriority="low"
           ref={(image) => {
             // A cached image can finish before hydration registers onLoad.
-            if (image?.complete && image.naturalWidth) setLoomReady(true)
+            if (image?.complete && image.naturalWidth) setCoastReady(true)
           }}
-          src="/launch/loom.webp"
-          srcSet="/launch/loom.webp 1920w, /launch/loom-4k.webp 3840w"
+          src="/launch/marina.webp"
+          srcSet="/launch/marina.webp 1920w, /launch/marina-4k.webp 3840w"
           sizes="max(100vw, 178svh)"
-          onLoad={() => setLoomReady(true)}
-          alt="In Chennai, morning light catches a weaver’s hand guiding a shuttle through Madras checks."
+          onLoad={() => setCoastReady(true)}
+          alt="Two fishing boats on the wet sand of the Chennai coast, framed by palm fronds."
         />
       </picture>
       <header>

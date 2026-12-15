@@ -29,10 +29,10 @@ for (const piece of [
   })
 }
 
-test('launch confirmation shares only the splash page and the East River campaign', () => {
+test('launch confirmation shares only the splash page and the Manhattan rooftops campaign', () => {
   const { html, text } = dropEmail({ origin, unsubscribe, launchOnly: true })
-  assert.match(html, /email\/east-river.jpg/)
-  assert.match(html, /social\/east-river-story.jpg/)
+  assert.match(html, /email\/rooftops.jpg/)
+  assert.match(html, /social\/rooftops-story.jpg/)
   assert.ok(html.includes(encodeURIComponent(origin + '/')))
   for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
     assert.doesNotMatch(decodeURIComponent(href), /\/shop|\/products\/|\/story\b/)

@@ -42,7 +42,7 @@ export function dropEmail({
   const path = launch ? '/' : piece ? '/products/' + encodeURIComponent(piece.slug) : '/shop'
   const publicUrl = base + path
   const [photo, alt] = launch
-    ? ['east-river', 'A Madras scarf in the wind beside the Brooklyn Bridge at sunset']
+    ? ['rooftops', 'Manhattan rooftops in the late afternoon light']
     : date
       ? ['loom', 'Madras checks on a wooden loom']
       : (piece && art.get(piece.slug)) || ['chapter-one', 'Common Descent, Chapter One']
@@ -99,7 +99,7 @@ export function dropEmail({
       'Story image',
       base +
         '/social/' +
-        (launch ? 'east-river' : piece && art.has(piece.slug) ? piece.slug : 'chapter-one') +
+        (launch ? 'rooftops' : piece && art.has(piece.slug) ? piece.slug : 'chapter-one') +
         '-story.jpg',
     ],
   ]
@@ -128,7 +128,7 @@ ${piece && confirm ? `<p style="margin:0 0 10px;font:600 15px/21px ${sans}">${es
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"><tr><td bgcolor="${ink}" align="center" style="mso-padding-alt:15px 32px"><a href="${escape(action)}" style="display:inline-block;padding:15px 32px;font:14px/19px ${sans};color:#fffaf0;text-decoration:none">${cta}</a></td></tr></table>
 </td></tr>
 <tr><td align="center" class="edge" style="padding:0 24px"><img src="${base}/email/${photo}.jpg" width="572" alt="${escape(alt)}" style="display:block;border:0;width:100%;height:auto;max-width:572px"></td></tr>
-<tr><td align="center" style="padding:14px 16px 24px;font:italic 16px/22px ${serif}">${launch ? 'Madras checks, East River wind.' : escape(piece && art.has(piece.slug) ? title : 'Chapter One')}</td></tr>
+<tr><td align="center" style="padding:14px 16px 24px;font:italic 16px/22px ${serif}">${launch ? 'New York, above the street.' : escape(piece && art.has(piece.slug) ? title : 'Chapter One')}</td></tr>
 <tr><td align="center" class="foot" bgcolor="${ink}" style="padding:28px 20px;color:#f8f0df">
 <img width="66" style="display:block;margin:0 auto" src="${base}/email/emblem.png" alt="">
 <p style="margin:16px 0 0;font:11px/16px ${sans};letter-spacing:1.6px;color:#edc587">SHARE ${piece ? 'THE PIECE' : 'CHAPTER ONE'}</p>

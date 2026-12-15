@@ -23,14 +23,14 @@
 }
 .backdrop img {
   object-fit: cover;
-  object-position: 60% 41%;
+  object-position: 67% 20%;
   animation: settle 9s cubic-bezier(0.17, 0.67, 0.27, 1) both;
 }
 .backdrop::after {
   content: '';
   background:
-    linear-gradient(90deg, rgba(9, 15, 10, 0.56), rgba(9, 15, 10, 0.33) 32%, transparent 63%),
-    linear-gradient(180deg, #100b083d, transparent 23%, transparent 64%, #050b08a6);
+    linear-gradient(90deg, rgba(9, 15, 10, 0.46), rgba(9, 15, 10, 0.51) 34%, transparent 59%),
+    linear-gradient(180deg, #10120fd6, transparent 26%, transparent 64%, #050b08a6);
 }
 .scene header,
 .scene footer,
@@ -46,7 +46,7 @@
   justify-content: space-between;
 }
 .crest {
-  width: clamp(68px, 6.1vw, 104px);
+  width: clamp(58px, 4.8vw, 78px);
 }
 .place {
   font-size: 13px;
@@ -55,6 +55,7 @@
   font-variant-numeric: tabular-nums;
 }
 .place button {
+  white-space: nowrap;
   position: relative;
   cursor: pointer;
   width: 100%;
@@ -99,14 +100,18 @@
   animation: arrival 1.2s ease both;
 }
 .brand {
-  width: 100%;
+  width: clamp(142px, 11vw, 178px);
 }
 .content form,
 .joined {
-  margin-top: clamp(32px, 5svh, 58px);
+  margin-top: clamp(24px, 3.4svh, 36px);
   font-size: clamp(15px, 1.12vw, 18px);
   line-height: 1.5;
   letter-spacing: -0.012em;
+}
+.content form > p,
+.joined {
+  text-shadow: 0 1px 5px #090e08;
 }
 .field {
   margin-top: 19px;
@@ -240,19 +245,19 @@
 }
 @media (max-aspect-ratio: 6/5) {
   .backdrop img {
-    object-position: 70% center;
+    object-position: 79% center;
   }
   .content {
     align-self: end;
     margin: 0 0 5svh;
   }
   .backdrop::after {
-    background: linear-gradient(180deg, #130b0878, transparent 20%, transparent 38%, #090e08b8 68%, #090d08ed);
+    background: linear-gradient(180deg, #10120fbc, transparent 24%, transparent 38%, #090e08b8 68%, #090d08ed);
   }
 }
 @media (max-aspect-ratio: 4/5) {
   .backdrop img {
-    object-position: 50% 31%;
+    object-position: 50% 26%;
   }
   .content {
     width: min(100%, 420px);
@@ -264,13 +269,13 @@
     min-height: max(100svh, 550px);
   }
   .brand {
-    width: min(100%, 37svh);
+    width: clamp(116px, 31vw, 140px);
     margin: auto;
   }
   .content form,
   .joined {
     text-align: center;
-    margin-top: clamp(22px, 4svh, 40px);
+    margin-top: 24px;
     font-size: 15px;
   }
 }
@@ -311,7 +316,7 @@
     margin: 0 0 0 2vw;
   }
   .brand {
-    width: 62%;
+    width: 116px;
   }
   .content form,
   .joined {
@@ -331,25 +336,37 @@
     padding-block: 12px;
   }
 }
-.loom {
+.coast {
   opacity: 0;
   transition: opacity 1.35s cubic-bezier(0.42, 0, 0.16, 1);
 }
-.loom[data-visible='true'] {
+.coast[data-visible='true'] {
   opacity: 1;
 }
-.loom img {
+.coast img {
   animation: none;
   transform: scale(1.045);
   transition: transform 2s ease;
 }
-.loom[data-visible='true'] img {
+.coast[data-visible='true'] img {
   transform: none;
   transition: transform 8s cubic-bezier(0.17, 0.67, 0.27, 1);
 }
 @media (max-aspect-ratio: 6/5) {
-  .loom::after {
+  .coast::after {
     background: linear-gradient(180deg, #080b08b0, transparent 25%, transparent 37%, #070e0ad9 68%, #060e09f5);
+  }
+}
+@media (min-width: 500px) and (min-aspect-ratio: 6/5) and (max-height: 860px) {
+  .place {
+    display: flex;
+    gap: 32px;
+  }
+  .place button {
+    gap: 6px;
+  }
+  .place span {
+    min-width: auto;
   }
 }
 @media (max-height: 540px) and (orientation: landscape) {
