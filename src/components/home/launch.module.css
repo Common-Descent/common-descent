@@ -53,15 +53,15 @@
   justify-content: space-between;
 }
 .crest {
-  width: clamp(58px, 4.8vw, 78px);
+  width: clamp(36px, 2.8vw, 46px);
 }
 .place {
   display: flex;
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
-  gap: clamp(18px, 2vw, 36px);
-  font-size: 13px;
+  gap: clamp(14px, 1.35vw, 24px);
+  font-size: 11px;
   text-shadow: 0 1px 5px #160d07;
   font-variant-numeric: tabular-nums;
 }
@@ -73,8 +73,9 @@
   white-space: nowrap;
   cursor: pointer;
   text-shadow: inherit;
-  min-height: 48px;
-  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 4px;
   -webkit-tap-highlight-color: transparent;
 }
 .city {
@@ -94,7 +95,7 @@
   transform: scaleX(1);
 }
 .time {
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.4;
   min-height: 1.4em;
   opacity: 0.85;
@@ -120,7 +121,7 @@
   animation: arrival 1.2s ease both;
 }
 .brand {
-  width: clamp(142px, 11vw, 178px);
+  width: clamp(88px, 6.7vw, 106px);
 }
 .content form,
 .joined {
@@ -129,9 +130,10 @@
   line-height: 1.5;
   letter-spacing: -0.012em;
 }
-.content h2 {
-  font: normal clamp(26px, 2.15vw, 34px)/1.15 var(--font-serif);
-  letter-spacing: -0.035em;
+.content h2,
+.joined p {
+  font: italic 400 clamp(24px, 1.95vw, 30px)/1.28 var(--font-invitation), var(--font-serif);
+  letter-spacing: -0.018em;
   margin: 0;
   text-wrap: balance;
 }
@@ -191,7 +193,9 @@
 .joined {
   animation: arrival 0.6s ease both;
 }
-.joined p,
+.joined p {
+  margin-bottom: 10px;
+}
 .notice h2 {
   font: normal 32px/1.2 var(--font-serif);
   margin-bottom: 10px;
@@ -295,7 +299,7 @@
     min-height: max(100svh, 550px);
   }
   .brand {
-    width: clamp(116px, 31vw, 140px);
+    width: clamp(76px, 20vw, 90px);
     margin: auto;
   }
   .content form,
@@ -307,8 +311,8 @@
 @media (max-width: 600px) {
   .crest {
     position: absolute;
-    width: 44px;
-    bottom: calc(19px + env(safe-area-inset-bottom));
+    width: 30px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
   }
@@ -326,8 +330,9 @@
     justify-self: end;
     align-items: flex-end;
   }
-  .content h2 {
-    font-size: clamp(22px, 6.3vw, 30px);
+  .content h2,
+  .joined p {
+    font-size: clamp(20px, 5.9vw, 25px);
   }
   .legal {
     gap: 16px;
@@ -346,8 +351,7 @@
   .field {
     margin-top: 15px;
   }
-  .scene footer,
-  .place {
+  .scene footer {
     font-size: 12px;
   }
   .content {
@@ -365,7 +369,7 @@
     margin: 0;
   }
   .brand {
-    width: 116px;
+    width: 76px;
   }
   .content form,
   .joined {
@@ -378,7 +382,7 @@
     height: 44px;
   }
   .crest {
-    width: 48px;
+    width: 34px;
   }
   .scene {
     padding-block: 12px;

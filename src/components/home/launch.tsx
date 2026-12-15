@@ -1,8 +1,17 @@
 'use client'
 
+import localFont from 'next/font/local'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Emblem, Wordmark } from '@/components/brand/marks'
 import styles from './launch.module.css'
+
+const invitation = localFont({
+  src: './fonts/bodoni-moda-italic.woff2',
+  weight: '400',
+  style: 'italic',
+  variable: '--font-invitation',
+  adjustFontFallback: 'Times New Roman',
+})
 
 const cities = (
   [
@@ -263,7 +272,7 @@ export function Launch() {
         </h1>
         <CityClocks city={city} select={setCity} />
       </header>
-      <section className={styles.content}>
+      <section className={`${styles.content} ${invitation.variable}`}>
         <Signup onJoined={() => setCity(chennai ? 'New York' : 'Chennai')} />
       </section>
       <footer>
