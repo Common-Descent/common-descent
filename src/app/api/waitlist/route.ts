@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   if ((process.env.RESEND_API_KEY || process.env.RESEND_FROM) && !data?.confirmed) {
     try {
       const id = z.uuid().parse(data?.id)
-      await sendListReceipt(id, email, piece?.name)
+      await sendListReceipt(id, email, piece ? { slug: piece.slug, name: piece.name, size } : undefined)
       const receipt = await client
         .from('waitlist')
         .update({ confirmation_sent_at: new Date().toISOString() })

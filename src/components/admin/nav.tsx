@@ -9,6 +9,7 @@ export const NAV = [
   { href: '/admin/visitors', label: 'Visitors' },
   { href: '/admin/activity', label: 'Live activity' },
   { href: '/admin/waitlist', label: 'Waitlist' },
+  { href: '/admin/emails', label: 'Emails' },
   { href: '/admin/orders', label: 'Orders' },
   { href: '/admin/personalization', label: 'Personalization' },
 ] as const

@@ -1,5 +1,6 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { dropEmail, type Selection } from './drop-email'
 import { absolute } from './discovery'
 
 function signature(id: string) {
@@ -14,14 +15,11 @@ export function validSignature(id: string, token: string) {
   return /^[a-f0-9]{64}$/.test(token) && timingSafeEqual(Buffer.from(token), Buffer.from(signature(id)))
 }
 
-export async function sendListReceipt(id: string, email: string, name?: string) {
+export async function sendListReceipt(id: string, email: string, piece?: Selection) {
   const key = process.env.RESEND_API_KEY
   const from = process.env.RESEND_FROM
   if (!key || !from) throw new Error('Missing Resend configuration')
 
-  const copy = name
-    ? `We’ll write when the ${name} is available. Joining the list does not reserve a piece.`
-    : 'You’ll hear from us before each new Common Descent release.'
   const unsubscribe = absolute('/unsubscribe#' + id + '.' + signature(id))
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -34,8 +32,7 @@ export async function sendListReceipt(id: string, email: string, name?: string) 
     body: JSON.stringify({
       from,
       to: [email],
-      subject: 'Common Descent · You’re on the list',
-      text: `${copy}\n\nUnsubscribe from these notices: ${unsubscribe}`,
+      ...dropEmail({ origin: absolute('/'), unsubscribe, piece }),
       reply_to: 'cmndescent@gmail.com',
     }),
   })
