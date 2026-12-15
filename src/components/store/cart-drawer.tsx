@@ -1,5 +1,6 @@
 'use client'
 
+import { Select } from '@/components/select'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
@@ -101,8 +102,8 @@ export function CartDrawer() {
                       <p className="mt-1 text-xs text-neutral-600">{p.colorway}</p>
                       <label className="mt-2 flex items-center gap-2 text-sm">
                         Size
-                        <select
-                          className="h-11 min-w-20 border-b border-black/25 px-2"
+                        <Select
+                          className="h-11 min-w-24 border-b border-black/25 pl-2"
                           value={size}
                           aria-label={'Size for ' + p.name}
                           onChange={(e) => {
@@ -125,7 +126,7 @@ export function CartDrawer() {
                               </option>
                             )
                           })}
-                        </select>
+                        </Select>
                       </label>
                       {!valid && (
                         <p className="text-xs text-oxblood">

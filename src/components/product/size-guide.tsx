@@ -104,15 +104,15 @@ export function SizeGuide({
           <h2 className="display text-4xl">{name}</h2>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-taupe">{fitNote}</p>
 
-          <div className="mt-8 flex items-center justify-between border-b border-ink/15">
-            <div className="flex gap-6" role="tablist">
+          <div className="mt-8 flex items-end justify-between border-b border-ink/15 max-[390px]:flex-col-reverse max-[390px]:gap-2">
+            <div className="flex gap-6 max-[390px]:w-full max-[390px]:justify-between" role="tablist">
               {(['chart', 'measure'] as const).map((t) => (
                 <button
                   key={t}
                   role="tab"
                   aria-selected={tab === t}
                   onClick={() => setTab(t)}
-                  className={`eyebrow -mb-px border-b pb-3 transition-colors ${tab === t ? 'border-ink' : 'border-transparent text-taupe'}`}
+                  className={`eyebrow -mb-px min-h-11 border-b transition-colors ${tab === t ? 'border-ink' : 'border-transparent text-taupe'}`}
                 >
                   {t === 'chart' ? 'Measurements' : 'How to measure'}
                 </button>
@@ -124,7 +124,7 @@ export function SizeGuide({
                   key={u}
                   onClick={() => setUnit(u)}
                   aria-pressed={unit === u}
-                  className={`eyebrow px-3 py-1.5 !text-[10px] transition-colors ${unit === u ? 'bg-ink text-ivory' : ''}`}
+                  className={`eyebrow min-w-10 py-2 !text-xs transition-colors ${unit === u ? 'bg-ink text-ivory' : ''}`}
                 >
                   {u}
                 </button>

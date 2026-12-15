@@ -1,4 +1,5 @@
 'use client'
+import { Select } from '@/components/select'
 import Image from 'next/image'
 import { useState, useTransition } from 'react'
 import { updateProduct, type FormState } from '@/app/admin/actions'
@@ -68,12 +69,12 @@ export function ProductEditor({ product: p }: { product?: ProductRow }) {
     >
       <fieldset disabled={pending || busy} className="grid min-w-0 gap-4 text-sm">
         <input type="hidden" name="revision" value={p?.updated_at ?? ''} />
-        <label className="admin-label">
+        <label className="admin-label grid gap-1">
           Visibility
-          <select className="admin-input mt-1" name="status" defaultValue={p?.status ?? 'archived'}>
+          <Select className="admin-input" name="status" defaultValue={p?.status ?? 'archived'}>
             <option value="archived">Draft · hidden</option>
             <option value="waitlist">Coming soon · public</option>
-          </select>
+          </Select>
         </label>
         <p>{Object.keys(p?.inventory ?? {}).length ? units + ' units recorded' : 'Stock uncounted'}</p>
         <div className="grid grid-cols-3 gap-2">

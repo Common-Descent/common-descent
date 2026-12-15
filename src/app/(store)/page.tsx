@@ -175,7 +175,7 @@ function IndigoStory() {
 function ListSignup({ interests }: { interests: { slug: string; name: string }[] }) {
   return (
     <section id="list" className="relative -mx-[4vw] scroll-mt-28 lg:min-h-[35vw] text-center text-[#103b30]">
-      <div className="relative z-10 mx-auto max-w-md px-5 lg:pb-[8vw] [&_.btn]:bg-[#103b30] [&_select]:appearance-auto">
+      <div className="relative z-10 mx-auto max-w-md px-5 lg:pb-[8vw] [&_.btn]:bg-[#103b30]">
         <Emblem decorative className="mx-auto w-24 text-[#995716]" />
         <h2 className="mt-6 display text-3xl">The drop list</h2>
         <p className="mt-3 mb-7 text-sm text-neutral-600">Chapter One is coming soon. Get the release date by email.</p>

@@ -27,10 +27,10 @@ export function DocPage({
 
       <div className="mx-auto grid grid-cols-1 max-w-[1600px] gap-12 border-t border-ink/15 px-5 pb-32 pt-12 md:grid-cols-12 md:px-10 md:pt-16">
         <nav aria-label="On this page" className="md:col-span-3">
-          <ol className="flex gap-x-6 gap-y-2 overflow-x-auto text-sm no-scrollbar md:sticky md:top-32 md:flex-col">
+          <ol className="grid grid-cols-2 gap-x-4 text-sm sm:grid-cols-3 md:sticky md:top-32 md:grid-cols-1 md:gap-y-2">
             {sections.map((s, i) => (
-              <li key={s.id} className="shrink-0">
-                <a href={`#${s.id}`} className="group flex items-baseline gap-3 text-ink/60 transition-colors hover:text-ink">
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="flex items-baseline gap-2 max-md:min-h-11 max-md:py-2 md:gap-3 text-ink/60 transition-colors hover:text-ink">
                   <span className="tabular text-[11px] text-taupe">{String(i + 1).padStart(2, '0')}</span>
                   <span className="link-line">{s.title}</span>
                 </a>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Select } from '@/components/select'
 import Link from '@/components/store/store-link'
 import { useId, useState } from 'react'
 import { track } from '@/lib/analytics/tracker'
@@ -87,15 +88,15 @@ export function WaitlistForm({
     <form onSubmit={submit} className="w-full">
       <div className={`flex flex-col gap-2 ${interests ? '' : 'sm:flex-row'}`}>
         {interests && (
-          <>
+          <div className={dark ? 'text-ivory' : undefined}>
             <label htmlFor={`${id}-interest`} className="sr-only">
               Interested in
             </label>
-            <select
+            <Select
               id={`${id}-interest`}
               value={interest}
               onChange={(e) => setInterest(e.target.value)}
-              className={`field appearance-none ${dark ? 'field-dark [&>option]:text-ink' : ''}`}
+              className={`field max-[350px]:text-sm ${dark ? 'field-dark [&>option]:text-ink' : ''}`}
             >
               <option value="">Everything from Common Descent</option>
               {interests.map((p) => (
@@ -103,8 +104,8 @@ export function WaitlistForm({
                   {p.name}
                 </option>
               ))}
-            </select>
-          </>
+            </Select>
+          </div>
         )}
         <div className={`flex w-full gap-2 ${interests ? 'flex-col sm:flex-row' : 'contents'}`}>
           <label htmlFor={`${id}-email`} className="sr-only">
