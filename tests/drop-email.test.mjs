@@ -40,7 +40,8 @@ test('the welcome note confirms signup without promoting a campaign or requiring
     assert.doesNotMatch(body, /Manage my alerts|SHARE CHAPTER|wa\.me|\/shop|\/products\//)
     assert.equal(body.split(unsubscribe).length, 2)
   }
-  assert.ok(html.indexOf('<h1') < html.indexOf('/email/rooftops.jpg'))
+  assert.ok(html.includes('/email/soho-invitation.jpg'))
+  assert.ok(html.indexOf('<h1') < html.indexOf('/email/soho-invitation.jpg'))
   assert.match(html, /href="https:\/\/cmndescent\.com\/#privacy"/)
   assert.match(html, /href="mailto:cmndescent@gmail.com"/)
   assert.equal(html.split('secret').length, 2)
