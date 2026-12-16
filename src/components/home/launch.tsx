@@ -84,7 +84,7 @@ function Signup({ onJoined }: { onJoined: () => void }) {
     )
   return (
     <form onSubmit={join}>
-      <h2 id="invite">Limited spots for our first drop.</h2>
+      <h2 id="invite">Be part of our heritage.</h2>
       <div className={styles.field}>
         <input
           aria-label="Email address"
