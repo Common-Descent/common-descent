@@ -39,7 +39,7 @@ export function dropEmail({
   const title = piece?.name ?? 'Chapter One'
   const selection = piece ? title + (piece.size ? ' · Size ' + piece.size : '') : 'All releases'
   const launch = launchOnly && confirm && !piece
-  const path = launch ? '/' : piece ? '/products/' + encodeURIComponent(piece.slug) : '/shop'
+  const path = piece ? '/products/' + encodeURIComponent(piece.slug) : '/shop'
   const publicUrl = base + path
   const [photo, alt] = launch
     ? ['rooftops', 'Manhattan rooftops in the late afternoon light']
@@ -49,7 +49,9 @@ export function dropEmail({
   const subject = confirm
     ? piece
       ? title + ' · Alert confirmed'
-      : 'Common Descent · You’re on the list'
+      : launch
+        ? 'Welcome to Common Descent'
+        : 'Common Descent · You’re on the list'
     : date
       ? 'Chapter One · The release date'
       : title + ' · Now available'
@@ -61,7 +63,7 @@ export function dropEmail({
       ? 'Save the date.'
       : title
   const copy = launch
-    ? 'You’ll get the release date for Chapter One here first. We’ll write again before each new drop.'
+    ? 'We’ll email you the release date for Chapter One, our first collection.'
     : confirm
       ? piece
         ? 'We’ll email you once when this piece is available. This alert doesn’t reserve one.'
@@ -80,10 +82,12 @@ export function dropEmail({
         : 'Explore Chapter One'
   const action = confirm ? unsubscribe : date ? base + '/story' : publicUrl
   const preheader = launch
-    ? 'From Chennai to New York. Your place on the Common Descent drop list is confirmed.'
+    ? 'You’re on the list for Chapter One, our first collection.'
     : confirm
       ? selection + ' · Your signup is confirmed. No further action is needed.'
       : copy
+  const note = 'The checks of Madras are part of our Indian heritage. In Chapter One, we’ve reimagined them for the way we dress in New York.'
+  const closing = 'Thank you for being here from the beginning.'
   const share = title + ' by Common Descent'
   const links = [
     ['WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(share + ' ' + publicUrl)],
@@ -108,16 +112,29 @@ export function dropEmail({
   const footer = confirm
     ? 'You requested this confirmation at cmndescent.com.'
     : 'Preview only · Mailing address required before release.'
+  const photograph = `<tr><td align="center" class="edge" style="padding:0 24px"><img src="${base}/email/${photo}.jpg" width="572" alt="${escape(alt)}" style="display:block;border:0;width:100%;height:auto;max-width:572px"></td></tr>`
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(subject)}</title>
-<style>@media only screen and (max-width:480px){.body{padding:0!important}.intro{padding:8px 20px 30px!important}.headline{font-size:35px!important;line-height:41px!important}.edge{padding:0 12px!important}.foot{padding:24px 12px!important}.mark{width:118px!important}}</style></head>
+<style>@media only screen and (max-width:480px){.body{padding:0!important}.welcome{padding:0 22px 28px!important}.letter{padding:28px 24px 32px!important}.intro{padding:8px 20px 30px!important}.headline{font-size:35px!important;line-height:41px!important}.edge{padding:0 12px!important}.foot{padding:24px 12px!important}.mark{width:118px!important}}</style></head>
 <body style="margin:0;padding:0;background:#eeeae2">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${escape(preheader)}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#eeeae2">
 <tr><td align="center" class="body" style="padding:28px 8px">
 <!--[if mso]><table role="presentation" width="620" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${paper}" style="max-width:620px;color:${ink};font-family:${sans}">
+${launch ? `
+<tr><td align="center" style="padding:36px 16px 32px">
+<img width="106" style="display:block;border:0" src="${base}/email/wordmark.png" alt="Common Descent"></td></tr>
+<tr><td class="welcome" align="center" style="padding:0 48px 34px">
+<h1 style="margin:0 0 14px;font:normal 34px/41px ${serif};letter-spacing:-0.6px;color:${ink}">${escape(heading)}</h1>
+<p style="max-width:385px;margin:0 auto;font:15px/24px ${sans};color:${ink}">${escape(copy)}</p>
+</td></tr>
+${photograph}
+<tr><td class="letter" align="center" style="padding:34px 48px 38px;color:${ink}">
+<p style="max-width:424px;margin:0 auto;font:21px/30px ${serif}">${escape(note)}</p>
+<p style="margin:22px 0 0;font:15px/23px ${sans}">${escape(closing)}</p>
+</td></tr>` : `
 <tr><td align="center" style="padding:26px 0">
 <img class="mark" width="132" style="display:block;border:0" src="${base}/email/wordmark.png" alt="Common Descent"></td></tr>
 <tr><td class="intro" align="center" style="padding:12px 60px 36px">
@@ -127,12 +144,12 @@ ${piece && confirm ? `<p style="margin:0 0 10px;font:600 15px/21px ${sans}">${es
 <p style="max-width:390px;margin:0 auto 22px;font:15px/23px ${sans};color:${ink}">${escape(copy)}</p>
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"><tr><td bgcolor="${ink}" align="center" style="mso-padding-alt:15px 32px"><a href="${escape(action)}" style="display:inline-block;padding:15px 32px;font:14px/19px ${sans};color:#fffaf0;text-decoration:none">${cta}</a></td></tr></table>
 </td></tr>
-<tr><td align="center" class="edge" style="padding:0 24px"><img src="${base}/email/${photo}.jpg" width="572" alt="${escape(alt)}" style="display:block;border:0;width:100%;height:auto;max-width:572px"></td></tr>
-<tr><td align="center" style="padding:14px 16px 24px;font:italic 16px/22px ${serif}">${launch ? 'New York, above the street.' : escape(piece && art.has(piece.slug) ? title : 'Chapter One')}</td></tr>
+${photograph}
+<tr><td align="center" style="padding:14px 16px 24px;font:italic 16px/22px ${serif}">${escape(piece && art.has(piece.slug) ? title : 'Chapter One')}</td></tr>`}
 <tr><td align="center" class="foot" bgcolor="${ink}" style="padding:28px 20px;color:#f8f0df">
 <img width="66" style="display:block;margin:0 auto" src="${base}/email/emblem.png" alt="">
-<p style="margin:16px 0 0;font:11px/16px ${sans};letter-spacing:1.6px;color:#edc587">SHARE ${piece ? 'THE PIECE' : 'CHAPTER ONE'}</p>
-${links.map(([name, url]) => link(name, url)).join(' ')}
+${launch ? '' : `<p style="margin:16px 0 0;font:11px/16px ${sans};letter-spacing:1.6px;color:#edc587">SHARE ${piece ? 'THE PIECE' : 'CHAPTER ONE'}</p>
+${links.map(([name, url]) => link(name, url)).join(' ')}`}
 <p style="margin:14px auto 0;padding-top:18px;border-top:1px solid #436056;max-width:420px;font:12px/19px ${sans};color:#e6dbcb">${footer}</p>
 ${link('Contact', 'mailto:cmndescent@gmail.com')} ${link('Privacy', base + (launch ? '/#privacy' : '/privacy'))} ${link('Unsubscribe', unsubscribe)}
 </td></tr></table>
@@ -143,6 +160,8 @@ ${link('Contact', 'mailto:cmndescent@gmail.com')} ${link('Privacy', base + (laun
     heading,
     piece && confirm ? selection : '',
     copy,
+    launch && note,
+    launch && closing,
     !confirm && cta + ' — ' + action,
     footer,
     'Contact — cmndescent@gmail.com',

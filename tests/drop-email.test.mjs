@@ -29,14 +29,19 @@ for (const piece of [
   })
 }
 
-test('launch confirmation shares only the splash page and the Manhattan rooftops campaign', () => {
-  const { html, text } = dropEmail({ origin, unsubscribe, launchOnly: true })
-  assert.match(html, /email\/rooftops.jpg/)
-  assert.match(html, /social\/rooftops-story.jpg/)
-  assert.ok(html.includes(encodeURIComponent(origin + '/')))
-  for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-    assert.doesNotMatch(decodeURIComponent(href), /\/shop|\/products\/|\/story\b/)
+test('the welcome note confirms signup without promoting a campaign or requiring a click', () => {
+  const { subject, html, text } = dropEmail({ origin, unsubscribe, launchOnly: true })
+  assert.equal(subject, 'Welcome to Common Descent')
+  for (const body of [html, text]) {
+    assert.match(body, /You’re on the list/)
+    assert.match(body, /release date for Chapter One/)
+    assert.match(body, /Indian heritage/)
+    assert.match(body, /New York/)
+    assert.doesNotMatch(body, /Manage my alerts|SHARE CHAPTER|wa\.me|\/shop|\/products\//)
+    assert.equal(body.split(unsubscribe).length, 2)
   }
-  assert.ok(text.includes(unsubscribe))
-  assert.equal(html.split('secret').length, 3)
+  assert.ok(html.indexOf('<h1') < html.indexOf('/email/rooftops.jpg'))
+  assert.match(html, /href="https:\/\/cmndescent\.com\/#privacy"/)
+  assert.match(html, /href="mailto:cmndescent@gmail.com"/)
+  assert.equal(html.split('secret').length, 2)
 })
