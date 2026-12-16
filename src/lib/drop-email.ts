@@ -42,7 +42,7 @@ export function dropEmail({
   const path = piece ? '/products/' + encodeURIComponent(piece.slug) : '/shop'
   const publicUrl = base + path
   const [photo, alt] = launch
-    ? ['soho-invitation', 'A woman steps through a dark green doorway into a warmly lit atelier in SoHo, New York.']
+    ? ['after-hours', 'A gold hoop and a checked scarf catch the flash as a yellow taxi blurs past the window.']
     : date
       ? ['loom', 'Madras checks on a wooden loom']
       : (piece && art.get(piece.slug)) || ['chapter-one', 'Common Descent, Chapter One']

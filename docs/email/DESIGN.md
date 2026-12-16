@@ -10,4 +10,4 @@ Only confirmations are wired to Resend. Preview date and launch drafts in /admin
 
 Run `node --experimental-strip-types --test tests/drop-email.test.mjs` from the repo root. Chromium renders do not establish Gmail, Outlook or Apple Mail parity.
 
-The launch welcome uses an AI-generated SoHo scene. The 1672 × 941 source was upscaled for [the 4K export](soho-invitation-4k.jpg). The 1144 × 644 email JPEG comes directly from the source. See the [mobile](welcome-mobile.png) and [desktop](welcome-desktop.png) previews.
+The launch welcome uses an AI-generated New York taxi scene. The 1672 × 941 source was upscaled for [the 4K export](after-hours-4k.jpg). The 1144 × 644 email JPEG comes directly from the source. See the [mobile](welcome-mobile.png) and [desktop](welcome-desktop.png) previews.
