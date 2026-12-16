@@ -23,7 +23,7 @@
 }
 .backdrop img {
   object-fit: cover;
-  object-position: 67% 20%;
+  object-position: 86% 12%;
   animation: settle 9s cubic-bezier(0.17, 0.67, 0.27, 1) both;
 }
 .backdrop::after {
@@ -275,19 +275,19 @@
 }
 @media (max-aspect-ratio: 6/5) {
   .backdrop img {
-    object-position: 79% center;
+    object-position: 88% center;
   }
   .content {
     align-self: end;
     margin: 0 0 5svh;
   }
   .backdrop::after {
-    background: linear-gradient(180deg, #10120fbc, transparent 24%, transparent 38%, #090e08b8 68%, #090d08ed);
+    background: linear-gradient(180deg, #10120fbc, transparent 24%, transparent 55%, #090e08b8 76%, #090d08ed);
   }
 }
 @media (max-aspect-ratio: 4/5) {
   .backdrop img {
-    object-position: 50% 26%;
+    object-position: 66% 40%;
   }
   .content {
     width: min(100%, 420px);
@@ -406,7 +406,7 @@
 }
 @media (max-aspect-ratio: 6/5) {
   .coast::after {
-    background: linear-gradient(180deg, #080b08b0, transparent 25%, transparent 37%, #070e0ad9 68%, #060e09f5);
+    background: linear-gradient(180deg, #080b08b0, transparent 25%, transparent 55%, #070e0ad9 76%, #060e09f5);
   }
 }
 @media (prefers-reduced-motion: reduce) {

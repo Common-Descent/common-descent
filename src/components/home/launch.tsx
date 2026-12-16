@@ -238,19 +238,19 @@ export function Launch() {
   return (
     <main className={styles.scene}>
       <picture className={styles.backdrop}>
-        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/manhattan-mobile.webp" />
+        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/nyc-glass-mobile.webp" />
         {/* Art-directed exports are already compressed for each viewport. */}
         <img
           aria-hidden={chennai && coastReady}
           fetchPriority="high"
-          src="/launch/manhattan.webp"
-          srcSet="/launch/manhattan.webp 1920w, /launch/manhattan-4k.webp 3840w"
+          src="/launch/nyc-glass.webp"
+          srcSet="/launch/nyc-glass.webp 1920w, /launch/nyc-glass-4k.webp 3840w"
           sizes="max(100vw, 178svh)"
-          alt="Late light on a wooden water tower and the Midtown Manhattan skyline."
+          alt="A woman’s reflection overlaps the Manhattan skyline as a yellow cab streaks past."
         />
       </picture>
       <picture className={`${styles.backdrop} ${styles.coast}`} data-visible={chennai && coastReady}>
-        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/marina-mobile.webp" />
+        <source media="(max-aspect-ratio: 4/5)" srcSet="/launch/chennai-glass-mobile.webp" />
         <img
           aria-hidden={!chennai || !coastReady}
           fetchPriority="low"
@@ -258,11 +258,11 @@ export function Launch() {
             // A cached image can finish before hydration registers onLoad.
             if (image?.complete && image.naturalWidth) setCoastReady(true)
           }}
-          src="/launch/marina.webp"
-          srcSet="/launch/marina.webp 1920w, /launch/marina-4k.webp 3840w"
+          src="/launch/chennai-glass.webp"
+          srcSet="/launch/chennai-glass.webp 1920w, /launch/chennai-glass-4k.webp 3840w"
           sizes="max(100vw, 178svh)"
           onLoad={() => setCoastReady(true)}
-          alt="Two fishing boats on the wet sand of the Chennai coast, framed by palm fronds."
+          alt="A man’s profile reflects in the glass as an auto-rickshaw passes Chennai’s lighthouse."
         />
       </picture>
       <header>

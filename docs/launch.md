@@ -2,7 +2,7 @@
 
 ## Visual direction
 
-The opening view looks across Manhattan rooftops after rain. The second looks out from a shaded veranda onto the Chennai coast. Wet surfaces and slanting afternoon light link the two landscapes. The small ivory wordmark sits independently of the input width. The two clocks double as scene selectors. A successful signup moves to the other city. The form stays in place while the visitor explores.
+Both cities appear through moving glass. A passenger’s reflection overlays a Manhattan cab in one frame and an auto-rickshaw near the Chennai lighthouse in the other. Film grain, amber light and motion blur connect the scenes. The small ivory wordmark sits independently of the input width. The two clocks double as scene selectors. A successful signup moves to the other city. The form stays in place while the visitor explores.
 
 These are original AI-generated campaign scenes. The scenes are imagined views of the two cities. The desktop 3840 × 2160 assets are enlarged from 1672 × 941 sources. The phone compositions were generated separately in portrait orientation. The experience is silent, with no carousel timer. Reduced motion removes the slow approach and crossfade.
 
